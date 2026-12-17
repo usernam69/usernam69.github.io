@@ -119,6 +119,13 @@ svg.atom{width:min(420px,92vw);height:auto;touch-action:manipulation}
 .path span{font-size:12px;padding:3px 9px;border-radius:99px;background:#0006;color:#cfd6f3}
 .path span.done{background:var(--good);color:#06281c;font-weight:800}
 .path span.now{background:#fff;color:#1c1450;font-weight:800}
+.challenge{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,#5a1f3d,#2a1f6b);border:1px solid #ff7aa8;border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.challenge .tx{flex:1;min-width:220px}.challenge b.big2{font-size:20px}
+.share{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-width:520px;margin:16px auto 0;text-align:left}
+.share label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+.share input{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1020;color:var(--text)}
+.share .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.share .row input{flex:1;min-width:180px;font-size:13px;color:var(--muted)}
+.vs{font-size:18px;font-weight:800;margin:8px 0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#120b2b;font-weight:900;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .3s;z-index:60}
 .toast.on{opacity:1}
 .note{color:var(--muted);font-size:13px;margin-top:8px}
@@ -154,6 +161,7 @@ svg.atom{width:min(420px,92vw);height:auto;touch-action:manipulation}
       <div id="daysLeft" style="font-weight:800"></div>
       <div><span class="sub">Stars earned</span><br><b id="starTotal">0</b> / 21</div>
     </div>
+    <div id="chBanner"></div>
     <div id="nextUp"></div>
     <div class="grid" id="menuGrid"></div>
   </section>
@@ -303,6 +311,25 @@ function ptableHTML(opts={}){
   return h;
 }
 
+/* ================= CHALLENGE LINKS ================= */
+// a challenge link carries the Sort Storm seed, the score to beat and an optional nickname: #c-SEED-SCORE-NICK
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const SITE="https://usernam69.github.io/atom-quest/";
+function siteBase(){ try{ if(/^https?:$/.test(location.protocol) && !/claude/.test(location.host)) return location.origin+location.pathname; }catch(e){} return SITE; }
+function cleanNick(n){ return String(n||"").replace(/[^A-Za-z0-9]/g,"").slice(0,12); }
+function readChallenge(){ const m=/^#c-(\d{1,10})-(\d{1,4})(?:-([A-Za-z0-9]{1,12}))?$/.exec(location.hash||""); return m?{seed:+m[1],score:+m[2],nick:m[3]||"A friend"}:null; }
+let CHALLENGE=readChallenge(), chDismissed=false;
+function renderChallenge(){
+  const box=$("#chBanner");
+  if(!CHALLENGE||chDismissed){ box.innerHTML=""; return; }
+  box.innerHTML=`<div class="challenge"><div style="font-size:40px">⚔️</div><div class="tx"><span class="sub" style="color:#ffd3e2">You've been challenged</span><br><b class="big2"></b><div class="sub" style="color:#f3e6ff">You'll get the same elements in the same order, with the same 60 seconds.</div></div>
+    <button class="go" id="chGo">Take the challenge</button><button class="go alt" id="chNo">Not now</button></div>`;
+  box.querySelector("b.big2").textContent=`${CHALLENGE.nick} scored ${CHALLENGE.score} in Sort Storm. Can you beat it?`;
+  $("#chGo").onclick=()=>{ beep("tap"); Sort.start(CHALLENGE); };
+  $("#chNo").onclick=()=>{ chDismissed=true; renderChallenge(); };
+}
+addEventListener("hashchange",()=>{ CHALLENGE=readChallenge(); chDismissed=false; if($("#s-menu").classList.contains("on")) renderChallenge(); });
+
 /* ================= MISTAKE TRACKER ================= */
 // every miss in any game is remembered; getting it right later wipes it
 const Miss = {
@@ -374,6 +401,7 @@ function renderMenu(){
     g.appendChild(b);
   }
   $("#starTotal").textContent=tot;
+  renderChallenge();
   const nx=nextUp(), order=["paint","sort","particle","crunch","atom","boss"];
   $("#nextUp").innerHTML=`<div class="nextup"><div class="ic">${nx.icon}</div><div class="tx"><span class="sub" style="color:#cfd6f3">Play next</span><br><b>${nx.name}</b><div class="sub" style="color:#dfe3ff">${nx.why}</div>
     <div class="path">${order.map(id=>{const G=GAMES.find(g=>g.id===id);return `<span class="${stars(id)>=2?"done":id===nx.id?"now":""}">${stars(id)>=2?"✓ ":""}${G.name}</span>`;}).join("")}</div></div><button class="go" id="nextBtn" style="font-size:20px;padding:14px 26px">▶ Go</button></div>`;
@@ -394,13 +422,13 @@ function wireResults(stage,again){ stage.querySelector('[data-act=again]').oncli
 
 /* ================= SORT STORM ================= */
 const Sort = (()=>{
-  let score, streak, best, timer, tLeft, cur, misses, answered, locked;
+  let score, streak, best, timer, tLeft, cur, misses, answered, locked, rng=Math.random, seed=0, vs=null;
   const POOL = EL.filter(e=>!BORDERLINE.has(e.z) && !(e.z>=57&&e.z<=71));
   // weight the tricky ones (metalloids, hydrogen, nonmetals near the staircase) so they come up often
   const TRICKY = [1,5,14,32,33,51,52,6,7,8,15,16,34,53,2,10,18,36,54,86,9,17,35,31,49,50,82,83,81];
   const T=60;
   function next(){
-    cur = Math.random()<.55 ? byZ(pick(TRICKY)) : pick(POOL);
+    cur = rng()<.55 ? byZ(TRICKY[Math.floor(rng()*TRICKY.length)]) : POOL[Math.floor(rng()*POOL.length)];
     locked=false;
     $("#sortStage .tileHolder").innerHTML = tileHTML(cur,{hideM:true});
     $("#sortStage .feedback").innerHTML="";
@@ -425,14 +453,17 @@ const Sort = (()=>{
     if(NONMETALS.has(z)) return "Nonmetals live to the right of the staircase (plus hydrogen).";
     return "Everything left of the staircase is a metal (except hydrogen).";
   }
-  function start(){
+  function start(ch){
+    vs = ch && ch.seed!=null ? ch : null;
+    seed = vs ? vs.seed : Math.floor(Math.random()*1e9); rng=mulberry32(seed);
     show("sort"); score=0; streak=0; misses=new Set(); answered=0; tLeft=T; best=store.get("sortBest",0);
     $("#sortScore").textContent=0; $("#sortStreak").textContent=0;
     const st=$("#sortStage");
     st.innerHTML=`<div class="timer"><i></i></div><div class="center"><div class="tileHolder"></div>
       <div class="choices"><button class="choice metal" data-k="metal">Metal <span class="sub">(1)</span></button><button class="choice nonmetal" data-k="nonmetal">Nonmetal <span class="sub">(2)</span></button><button class="choice metalloid" data-k="metalloid">Metalloid <span class="sub">(3)</span></button></div>
-      <div class="feedback"></div><div class="note">Best: ${best} · Streaks add bonus points · Keys 1 / 2 / 3 work too</div></div>`;
+      <div class="feedback"></div>${vs?`<div class="vs"></div>`:""}<div class="note">Best: ${best} · Streaks add bonus points · Keys 1 / 2 / 3 work too</div></div>`;
     st.querySelectorAll(".choice").forEach(b=>b.onclick=()=>answer(b.dataset.k,b));
+    if(vs) st.querySelector(".vs").textContent=`Score to beat: ${vs.score} (${vs.nick})`;
     next();
     clearInterval(timer);
     timer=setInterval(()=>{ tLeft-=.2; const bar=st.querySelector(".timer i"); if(bar) bar.style.width=Math.max(0,tLeft/T*100)+"%"; if(tLeft<=0) end(); },200);
@@ -444,9 +475,22 @@ const Sort = (()=>{
     if(score>best){ store.set("sortBest",score); }
     const missNames=[...misses].map(z=>byZ(z).n);
     st.innerHTML = resultsHTML(score>best?"New high score!":`Points (best ${Math.max(best,score)})`, score, "", s,
-      `<p>${missNames.length? "Missed: <b>"+missNames.join(", ")+"</b> (they're pulsing on the table below)" : "No misses this round."}</p>${ptableHTML({miss:misses})}`)
+      `<div class="vs" id="vsLine"></div><p>${missNames.length? "Missed: <b>"+missNames.join(", ")+"</b> (they're pulsing on the table below)" : "No misses this round."}</p>
+      <div class="share"><b>Challenge a friend</b><div class="sub">They'll get these same elements in the same order and see your score to beat.</div>
+        <label for="shNick">Your nickname (optional, letters and numbers only)</label><input id="shNick" maxlength="12" autocomplete="off">
+        <div class="row"><input id="shLink" readonly><button class="go" id="shCopy">Copy link</button></div></div>
+      ${ptableHTML({miss:misses})}`)
       .replace(` / </div>`,` pts</div>`);
-    wireResults(st,start);
+    wireResults(st,()=>start(vs));
+    if(vs){ const d=score-vs.score; st.querySelector("#vsLine").textContent = d>0?`You beat ${vs.nick} by ${d}!`: d===0?`You tied ${vs.nick}.`:`${vs.nick} wins this one by ${-d}. Play again to take another shot.`; if(d>0){ beep("win"); confetti(); } }
+    const nickIn=st.querySelector("#shNick"), linkIn=st.querySelector("#shLink");
+    nickIn.value=store.get("nick","");
+    const link=()=>{ const n=cleanNick(nickIn.value); return `${siteBase()}#c-${seed}-${score}${n?"-"+n:""}`; };
+    const upd=()=>{ linkIn.value=link(); }; upd();
+    nickIn.addEventListener("input",()=>{ store.set("nick",cleanNick(nickIn.value)); upd(); });
+    st.querySelector("#shCopy").onclick=()=>{ upd(); const done=()=>toast("Link copied. Send it to a friend!");
+      const fail=()=>{ linkIn.focus(); linkIn.select(); toast("Copy the selected link"); };
+      try{ navigator.clipboard.writeText(linkIn.value).then(done,fail); }catch(e){ fail(); } };
     if(s===3) { beep("win"); confetti(); }
   }
   function stop(){ clearInterval(timer); timer=null; }
