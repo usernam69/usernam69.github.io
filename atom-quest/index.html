@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atom Quest: Quiz Review Games</title>
+<meta name="claude:search" content="A set of review games for a seventh grade science quiz on atoms and the periodic table. Players sort elements into metals, nonmetals and metalloids, identify protons, neutrons and electrons, calculate particle counts, and build Bohr model atoms by filling energy levels. Includes a boss battle, a mistake review drill, a printable practice sheet and an answer key. Dark, colorful arcade style.">
+<style>
+:root{
+  --bg:#0d1220; --panel:#161d33; --panel2:#1e2745; --line:#2c3760; --text:#eef1fb; --muted:#9aa6cc;
+  --metal:#4f8cff; --nonmetal:#2fd39a; --metalloid:#f6b73c; --p:#ff5d73; --n:#b7bed6; --e:#5ec8ff;
+  --good:#2fd39a; --bad:#ff5d73; --accent:#a78bfa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:.3px}
+.brand svg{flex:none}
+.sub{color:var(--muted);font-size:14px}
+.iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.iconbtn:hover{border-color:var(--accent)}
+.countdown{background:linear-gradient(90deg,#2a1f55,#1a2b55);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.countdown b{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;position:relative;transition:transform .12s,border-color .12s}
+button.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card h3{margin:6px 0 4px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card .stars{position:absolute;top:12px;right:14px;font-size:15px;letter-spacing:1px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--muted)}
+.screen{display:none}
+.screen.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.bar h2{margin:0;font-size:22px}
+.hud{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;min-height:280px}
+.center{text-align:center}
+.big{font-size:44px;font-weight:900;line-height:1.1}
+.tile{display:inline-grid;grid-template-rows:auto 1fr auto auto;width:150px;height:170px;border-radius:14px;background:#f4f6ff;color:#111;padding:10px;text-align:center;box-shadow:0 6px 0 #0007}
+.tile .z{text-align:left;font-weight:800;font-size:18px}
+.tile .sym{font-size:54px;font-weight:900;line-height:1}
+.tile .nm{font-size:14px;font-weight:600}
+.tile .ms{font-size:14px;color:#333}
+.choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.choice{border:2px solid var(--line);background:var(--panel2);border-radius:14px;padding:14px 18px;font-weight:800;min-width:130px;font-size:17px}
+.choice:hover{border-color:var(--accent)}
+.choice.metal{border-color:var(--metal)} .choice.nonmetal{border-color:var(--nonmetal)} .choice.metalloid{border-color:var(--metalloid)}
+.choice.sel{background:var(--accent);border-color:var(--accent);color:#120b2b}
+.choice.right{background:var(--good);border-color:var(--good);color:#06281c}
+.choice.wrong{background:var(--bad);border-color:var(--bad);color:#2b0710}
+.go{background:var(--accent);color:#120b2b;border:0;border-radius:12px;padding:12px 22px;font-weight:900;font-size:17px}
+.go.alt{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.feedback{min-height:52px;margin-top:14px;text-align:center;font-weight:700}
+.feedback .why{display:block;font-weight:500;color:var(--muted);font-size:15px;margin-top:4px}
+.ok{color:var(--good)} .no{color:var(--bad)}
+.timer{height:8px;background:var(--panel2);border-radius:9px;overflow:hidden;margin:10px 0 16px}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--e));width:100%;transition:width .2s linear}
+.ptable{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;margin-top:10px}
+.ptable .c{aspect-ratio:1/1;border-radius:4px;font-size:clamp(8px,1.4vw,13px);font-weight:800;display:flex;align-items:center;justify-content:center;color:#0b1020;user-select:none}
+.ptable .c.metal{background:var(--metal)} .ptable .c.nonmetal{background:var(--nonmetal)} .ptable .c.metalloid{background:var(--metalloid)} .ptable .c.unk{background:#3a4470;color:#cfd6f3}
+.ptable .c.miss{outline:3px solid #fff;outline-offset:-2px;animation:pulse 1s infinite}
+.ptable .c.pick{cursor:pointer}
+.ptable .gap{grid-column:span 1}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.statement{font-size:22px;font-weight:800;text-align:center;margin:10px 0 6px}
+.pbtn{width:150px;padding:14px 10px;border-radius:16px;border:2px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800}
+.pbtn .dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#111}
+.pbtn.sel{border-color:var(--accent);background:#2d2560}
+.pbtn.right{border-color:var(--good);background:#11402f}
+.pbtn.wrong{border-color:var(--bad);background:#4a1420}
+.pbtn.missed{border-color:var(--good);border-style:dashed}
+.numrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.numrow label{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--muted)}
+.numrow input{width:96px;font:inherit;font-size:24px;font-weight:800;text-align:center;padding:8px;border-radius:12px;border:2px solid var(--line);background:#0b1020;color:var(--text)}
+.numrow input.right{border-color:var(--good)} .numrow input.wrong{border-color:var(--bad)}
+.atomwrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+svg.atom{width:min(420px,92vw);height:auto;touch-action:manipulation}
+.card svg.atom{width:100%;max-width:300px}
+.seat{cursor:pointer}
+.seat circle.slot{fill:transparent;stroke:#56619a;stroke-dasharray:3 3}
+.seat:hover circle.slot{stroke:#fff}
+.rules{background:var(--panel2);border-radius:14px;padding:12px 14px;font-size:14px;max-width:300px}
+.rules ol{margin:6px 0 0;padding-left:18px}
+.rules li.bad{color:var(--bad);font-weight:700}
+.rules li.good{color:var(--good)}
+.hearts{font-size:20px;letter-spacing:2px}
+.bossbar{height:16px;background:#3a1020;border-radius:10px;overflow:hidden;margin:8px 0 14px;border:1px solid #6b1c33}
+.bossbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d73,#ff9f5d);transition:width .35s}
+.boss{font-size:64px;display:inline-block}
+.boss.hit{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-6deg)}40%{transform:translateX(10px) rotate(6deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px}
+.mc .choice{min-width:0;text-align:center}
+.key table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 16px}
+.key th,.key td{border:1px solid var(--line);padding:8px;text-align:center}
+.key th{background:var(--panel2)}
+.key .hide{filter:blur(7px);cursor:pointer;user-select:none}
+.key h3{margin:18px 0 6px}
+.reveal{font-size:13px}
+.results{text-align:center}
+.results .big{margin:6px 0}
+.misslist{margin:12px auto 0;max-width:520px;text-align:left;font-size:15px}
+.misslist li{margin:4px 0}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.nextup{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#3b2a86,#1c3a7a);border:1px solid #6b5bd6;border-radius:18px;padding:16px 18px;margin-bottom:14px;flex-wrap:wrap}
+.nextup .ic{font-size:44px}
+.nextup .tx{flex:1;min-width:200px}
+.nextup .tx b{font-size:20px}
+.path{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.path span{font-size:12px;padding:3px 9px;border-radius:99px;background:#0006;color:#cfd6f3}
+.path span.done{background:var(--good);color:#06281c;font-weight:800}
+.path span.now{background:#fff;color:#1c1450;font-weight:800}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#120b2b;font-weight:900;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .3s;z-index:60}
+.toast.on{opacity:1}
+.note{color:var(--muted);font-size:13px;margin-top:8px}
+.sheet{background:#fff;color:#111;border-radius:12px;padding:28px 32px;font-size:15px}
+.sheet h1{font-size:22px;margin:0 0 4px}.sheet h2{font-size:17px;margin:20px 0 8px}
+.sheet table{border-collapse:collapse;width:100%}.sheet td,.sheet th{border:1px solid #444;padding:5px;text-align:center;height:26px}
+.sheet h2{break-after:avoid}
+.sheet .blank{display:inline-block;border-bottom:1px solid #111;width:150px}
+.sheet .rings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.sheet .keypage{page-break-before:always;break-before:page;margin-top:30px;border-top:2px dashed #999;padding-top:20px}
+@media print{ body{background:#fff} .wrap{max-width:none;padding:0} header.top,.noprint,.toast,.confetti{display:none!important} .screen{display:none!important} #s-print{display:block!important} .sheet{border-radius:0;padding:0} }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:560px){.big{font-size:34px}.statement{font-size:19px}.pbtn{width:100px}.choice{min-width:100px;padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 40 40"><g fill="none" stroke="#a78bfa" stroke-width="2"><ellipse cx="20" cy="20" rx="17" ry="7"/><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(120 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#ff5d73"/></svg>
+      <div>Atom Quest<div class="sub">7th grade science quiz review</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="muteBtn" title="Sound on/off">🔊</button>
+      <button class="iconbtn" id="homeBtn" title="Back to menu">🏠</button>
+    </div>
+  </header>
+
+  <!-- MENU -->
+  <section class="screen on" id="s-menu">
+    <div class="countdown">
+      <div><span class="sub">Quiz date</span><br><b>Tuesday, Dec 22</b></div>
+      <div id="daysLeft" style="font-weight:800"></div>
+      <div><span class="sub">Stars earned</span><br><b id="starTotal">0</b> / 21</div>
+    </div>
+    <div id="nextUp"></div>
+    <div class="grid" id="menuGrid"></div>
+  </section>
+
+  <!-- PAINT -->
+  <section class="screen" id="s-paint">
+    <div class="bar"><h2>Paint the Table</h2><div class="hud"><span class="pill">Found <span id="pnFound">0</span>/<span id="pnOf">0</span></span><span class="pill">Oops <span id="pnOops">0</span></span></div></div>
+    <div class="stage" id="paintStage"></div>
+  </section>
+
+  <!-- SORT STORM -->
+  <section class="screen" id="s-sort">
+    <div class="bar"><h2>Sort Storm</h2><div class="hud"><span class="pill">Score <span id="sortScore">0</span></span><span class="pill">Streak <span id="sortStreak">0</span>🔥</span></div></div>
+    <div class="stage" id="sortStage"></div>
+  </section>
+
+  <!-- PARTICLE LAB -->
+  <section class="screen" id="s-particle">
+    <div class="bar"><h2>Particle Lab</h2><div class="hud"><span class="pill"><span id="partNum">1</span> / <span id="partOf">14</span></span><span class="pill">Correct <span id="partScore">0</span></span></div></div>
+    <div class="stage" id="partStage"></div>
+  </section>
+
+  <!-- NUMBER CRUNCH -->
+  <section class="screen" id="s-crunch">
+    <div class="bar"><h2>Number Crunch</h2><div class="hud"><span class="pill"><span id="crNum">1</span> / 10</span><span class="pill">Correct <span id="crScore">0</span></span></div></div>
+    <div class="stage" id="crStage"></div>
+  </section>
+
+  <!-- ATOM ARCHITECT -->
+  <section class="screen" id="s-atom">
+    <div class="bar"><h2>Atom Architect</h2><div class="hud"><span class="pill"><span id="atNum">1</span> / 6</span><span class="pill">Built <span id="atScore">0</span></span></div></div>
+    <div class="stage" id="atStage"></div>
+  </section>
+
+  <!-- BOSS -->
+  <section class="screen" id="s-boss">
+    <div class="bar"><h2>Final Boss</h2><div class="hud"><span class="pill hearts" id="hearts"></span></div></div>
+    <div class="stage" id="bossStage"></div>
+  </section>
+
+  <!-- FIX -->
+  <section class="screen" id="s-fix">
+    <div class="bar"><h2>Fix My Mistakes</h2><div class="hud"><span class="pill">Left to fix <span id="fixLeft">0</span></span></div></div>
+    <div class="stage" id="fixStage"></div>
+  </section>
+
+  <!-- PRINT -->
+  <section class="screen" id="s-print">
+    <div class="bar noprint"><h2>Fresh Practice Sheet</h2><div class="hud"><button class="go alt" id="prNew">New questions</button><button class="go" id="prGo">Print</button></div></div>
+    <div id="printSheet"></div>
+  </section>
+
+  <!-- KEY -->
+  <section class="screen" id="s-key">
+    <div class="bar"><h2>Practice Sheet Answer Key</h2></div>
+    <div class="stage key" id="keyStage"></div>
+  </section>
+</div>
+<canvas class="confetti" id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+// [Z, symbol, name, standard atomic weight]
+const EL = [
+[1,"H","Hydrogen",1.008],[2,"He","Helium",4.0026],[3,"Li","Lithium",6.94],[4,"Be","Beryllium",9.0122],[5,"B","Boron",10.81],
+[6,"C","Carbon",12.011],[7,"N","Nitrogen",14.007],[8,"O","Oxygen",15.999],[9,"F","Fluorine",18.998],[10,"Ne","Neon",20.180],
+[11,"Na","Sodium",22.990],[12,"Mg","Magnesium",24.305],[13,"Al","Aluminum",26.982],[14,"Si","Silicon",28.085],[15,"P","Phosphorus",30.974],
+[16,"S","Sulfur",32.06],[17,"Cl","Chlorine",35.45],[18,"Ar","Argon",39.95],[19,"K","Potassium",39.098],[20,"Ca","Calcium",40.078],
+[21,"Sc","Scandium",44.956],[22,"Ti","Titanium",47.867],[23,"V","Vanadium",50.942],[24,"Cr","Chromium",51.996],[25,"Mn","Manganese",54.938],
+[26,"Fe","Iron",55.845],[27,"Co","Cobalt",58.933],[28,"Ni","Nickel",58.693],[29,"Cu","Copper",63.546],[30,"Zn","Zinc",65.38],
+[31,"Ga","Gallium",69.723],[32,"Ge","Germanium",72.630],[33,"As","Arsenic",74.922],[34,"Se","Selenium",78.971],[35,"Br","Bromine",79.904],
+[36,"Kr","Krypton",83.798],[37,"Rb","Rubidium",85.468],[38,"Sr","Strontium",87.62],[39,"Y","Yttrium",88.906],[40,"Zr","Zirconium",91.224],
+[41,"Nb","Niobium",92.906],[42,"Mo","Molybdenum",95.95],[43,"Tc","Technetium",98],[44,"Ru","Ruthenium",101.07],[45,"Rh","Rhodium",102.91],
+[46,"Pd","Palladium",106.42],[47,"Ag","Silver",107.87],[48,"Cd","Cadmium",112.41],[49,"In","Indium",114.82],[50,"Sn","Tin",118.71],
+[51,"Sb","Antimony",121.76],[52,"Te","Tellurium",127.60],[53,"I","Iodine",126.90],[54,"Xe","Xenon",131.29],[55,"Cs","Cesium",132.91],
+[56,"Ba","Barium",137.33],[57,"La","Lanthanum",138.91],[58,"Ce","Cerium",140.12],[59,"Pr","Praseodymium",140.91],[60,"Nd","Neodymium",144.24],
+[61,"Pm","Promethium",145],[62,"Sm","Samarium",150.36],[63,"Eu","Europium",151.96],[64,"Gd","Gadolinium",157.25],[65,"Tb","Terbium",158.93],
+[66,"Dy","Dysprosium",162.50],[67,"Ho","Holmium",164.93],[68,"Er","Erbium",167.26],[69,"Tm","Thulium",168.93],[70,"Yb","Ytterbium",173.05],
+[71,"Lu","Lutetium",174.97],[72,"Hf","Hafnium",178.49],[73,"Ta","Tantalum",180.95],[74,"W","Tungsten",183.84],[75,"Re","Rhenium",186.21],
+[76,"Os","Osmium",190.23],[77,"Ir","Iridium",192.22],[78,"Pt","Platinum",195.08],[79,"Au","Gold",196.97],[80,"Hg","Mercury",200.59],
+[81,"Tl","Thallium",204.38],[82,"Pb","Lead",207.2],[83,"Bi","Bismuth",208.98],[84,"Po","Polonium",209],[85,"At","Astatine",210],[86,"Rn","Radon",222]
+].map(([z,s,n,m])=>({z,s,n,m}));
+const byZ = z => EL[z-1];
+const NONMETALS = new Set([1,2,6,7,8,9,10,15,16,17,18,34,35,36,53,54,86]);
+const METALLOIDS = new Set([5,14,32,33,51,52]);
+const BORDERLINE = new Set([13,84,85]); // charts disagree; kept out of graded questions
+function cat(z){ if(BORDERLINE.has(z)) return "unk"; if(METALLOIDS.has(z)) return "metalloid"; if(NONMETALS.has(z)) return "nonmetal"; return "metal"; }
+const CATNAME = {metal:"Metal",nonmetal:"Nonmetal",metalloid:"Metalloid"};
+const SYNTHETIC = new Set([43,61,84,85,86]);
+function roundMass(e){ return Math.round(e.m); }
+// masses too close to .5 make rounding ambiguous for a 7th grader, so they stay out of neutron questions
+function massOK(e){ const f=e.m-Math.floor(e.m); return !SYNTHETIC.has(e.z) && (f<0.4 || f>0.6); }
+function neutrons(e){ return roundMass(e)-e.z; }
+function fmtMass(e){ return SYNTHETIC.has(e.z) ? "("+e.m+")" : (Number.isInteger(e.m)? e.m.toFixed(1) : String(e.m)); }
+// shells for first 20, teacher's rule: 2, 8, 8, 2
+function shells(z){ const cap=[2,8,8,2], out=[]; let left=z; for(const c of cap){ if(left<=0)break; out.push(Math.min(c,left)); left-=c; } return out; }
+function pos(z){ // [row, col] 1-based
+  if(z===1) return [1,1]; if(z===2) return [1,18];
+  if(z<=4) return [2,z-2]; if(z<=10) return [2,z+8];
+  if(z<=12) return [3,z-10]; if(z<=18) return [3,z];
+  if(z<=36) return [4,z-18]; if(z<=54) return [5,z-36];
+  if(z<=56) return [6,z-54]; if(z<=71) return [8,z-54]; return [6,z-68];
+}
+
+/* ================= UTIL ================= */
+const $ = s => document.querySelector(s);
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+const store = { get(k,d){ try{ const v=localStorage.getItem("atomquest."+k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
+                set(k,v){ try{ localStorage.setItem("atomquest."+k,JSON.stringify(v)); }catch(e){} } };
+let muted = store.get("muted",false);
+let AC=null;
+function beep(type){
+  if(muted) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const seq = type==="good"?[[660,.07],[880,.09]]: type==="bad"?[[220,.14],[170,.16]]: type==="win"?[[523,.1],[659,.1],[784,.1],[1047,.22]]:[[440,.05]];
+    let t=AC.currentTime;
+    for(const [f,d] of seq){ const o=AC.createOscillator(), g=AC.createGain(); o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d); t+=d*.9; }
+  }catch(e){}
+}
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800); }
+function confetti(){
+  const c=$("#confetti"), x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+  const cols=["#a78bfa","#2fd39a","#f6b73c","#4f8cff","#ff5d73","#5ec8ff"];
+  const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,c:pick(cols),a:Math.random()*6}));
+  let f=0; (function step(){ x.clearRect(0,0,c.width,c.height); for(const p of P){p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-4,-2,8+p.r,5);x.restore();} if(++f<150) requestAnimationFrame(step); else x.clearRect(0,0,c.width,c.height); })();
+}
+function tileHTML(e,opts={}){
+  return `<div class="tile"><div class="z">${opts.hideZ?"?":e.z}</div><div class="sym">${e.s}</div><div class="nm">${e.n}</div><div class="ms">${opts.hideM?"?":fmtMass(e)}</div></div>`;
+}
+function ptableHTML(opts={}){
+  let h='<div class="ptable">';
+  const cells=[];
+  for(const e of EL){ const [r,c]=pos(e.z); cells.push({r,c,e}); }
+  cells.push({r:6,c:3,ph:"57-71"});
+  for(const cell of cells){
+    if(cell.ph){ h+=`<div class="c unk" style="grid-row:${cell.r};grid-column:${cell.c};font-size:8px">La-Lu</div>`; continue; }
+    const e=cell.e, k = opts.blank && !opts.revealed?.has(e.z) ? "unk" : cat(e.z);
+    const miss = opts.miss && opts.miss.has(e.z) ? " miss":"";
+    h+=`<div class="c ${k}${miss}${opts.pickable?" pick":""}" data-z="${e.z}" title="${e.n}" style="grid-row:${cell.r};grid-column:${cell.c}">${e.s}</div>`;
+  }
+  h+=`<div style="grid-row:7;grid-column:1/19;height:6px"></div></div>`;
+  h+=`<div class="legend"><span style="--c:var(--metal)">Metal</span><span style="--c:var(--nonmetal)">Nonmetal</span><span style="--c:var(--metalloid)">Metalloid</span><span style="--c:#3a4470">Ask your teacher's chart</span></div>`;
+  return h;
+}
+
+/* ================= MISTAKE TRACKER ================= */
+// every miss in any game is remembered; getting it right later wipes it
+const Miss = {
+  all(){ return store.get("miss",{}); },
+  add(key){ const m=this.all(); m[key]=(m[key]||0)+1; store.set("miss",m); },
+  clear(key){ const m=this.all(); if(m[key]){ delete m[key]; store.set("miss",m); } },
+  count(){ return Object.keys(this.all()).length; }
+};
+const PART_Q = [
+  ["Located in the nucleus (the center)", "PN"],
+  ["Has a positive charge", "P"],
+  ["Has NO charge (neutral)", "N"],
+  ["Has a negative charge", "E"],
+  ["Spins very quickly around the nucleus in energy levels", "E"],
+  ["MUCH smaller than the other two", "E"],
+  ["About the same size as each other", "PN"],
+  ["The number of these equals the atomic number", "PE"],
+  ["The only particle that makes an element unique", "P"],
+  ["Find how many with: atomic mass − atomic number", "N"],
+  ["The periodic table is in order of increasing number of these", "P"],
+  ["Add these two together to get the atomic mass", "PN"],
+  ["They repel each other, so they spread out in their level", "E"],
+  ["In a normal atom, there are the same number of these two", "PE"],
+];
+const COMBO = {P:"Protons",N:"Neutrons",E:"Electrons",PN:"Protons and neutrons",PE:"Protons and electrons"};
+function numQ(q,a,why){ const s=new Set([a]); while(s.size<4){ const d=a+pick([-3,-2,-1,1,2,3,10,-10]); if(d>0) s.add(d); } return {q,a:String(a),opts:shuffle([...s].map(String)),why}; }
+function sortQ(z){ const el=byZ(z); return {q:`Is <b>${el.n}</b> a metal, nonmetal or metalloid?`,a:CATNAME[cat(z)],opts:["Metal","Nonmetal","Metalloid"],why:`${el.n} is a ${cat(z)}.`,key:"sort:"+z}; }
+function neutQ(z){ const e=byZ(z); return Object.assign(numQ(`How many <b>neutrons</b> in ${e.n}? (Atomic # ${e.z}, mass ${fmtMass(e)})`, neutrons(e), `${roundMass(e)} − ${e.z} = ${neutrons(e)}.`),{key:"crunch:"+z}); }
+function partQ(i){ const [t,a]=PART_Q[i]; return {q:`Which particle(s): “${t}”?`,a:COMBO[a],opts:shuffle(Object.values(COMBO)),why:`${COMBO[a]}.`,key:"part:"+i}; }
+function shellQ(z){ const el=byZ(z); const right=shells(z).join(", ");
+  const opts=[right]; const cands=[[z],[1,z-1],shells(z+1),shells(Math.max(1,z-1)),[2,z-2],[2,8,z-10],[2,4,z-6]];
+  for(const a of shuffle(cands)){ if(a.some(x=>x<=0)) continue; const t=a.join(", "); if(!opts.includes(t)&&opts.length<4) opts.push(t); }
+  return {q:`How are <b>${el.n}</b>'s ${z} electrons arranged in levels 1, 2, 3, 4?`,a:right,opts:shuffle(opts),why:`Fill 2, then 8, then 8, then 2. ${el.n}: ${right}.`,key:"atom:"+z}; }
+function qFromKey(k){ const [kind,v]=k.split(":"); const n=+v;
+  return kind==="sort"?sortQ(n): kind==="crunch"?neutQ(n): kind==="part"?partQ(n): shellQ(n); }
+
+/* ================= MENU / NAV ================= */
+const GAMES = [
+  {id:"paint", icon:"🎨", name:"Paint the Table", desc:"Find every metalloid, then every nonmetal, on a blank periodic table.", tag:"Unit 3 L1", start:()=>Paint.start()},
+  {id:"sort", icon:"⚡", name:"Sort Storm", desc:"Sort elements into metal, nonmetal or metalloid in 60 seconds, then try to beat your best.", tag:"Unit 3 L1", start:()=>Sort.start()},
+  {id:"particle", icon:"🔬", name:"Particle Lab", desc:"Proton, neutron or electron? Some have two answers.", tag:"Unit 4 L1", start:()=>Part.start()},
+  {id:"crunch", icon:"🧮", name:"Number Crunch", desc:"Count protons, neutrons and electrons using the periodic table.", tag:"Unit 4 L2", start:()=>Crunch.start()},
+  {id:"atom", icon:"🏗️", name:"Atom Architect", desc:"Put electrons into the energy levels and check them against the seat rules.", tag:"Unit 4 L3", start:()=>Atom.start()},
+  {id:"boss", icon:"👾", name:"Final Boss", desc:"Questions from every unit, mixed together. You get 5 hearts to take the boss down.", tag:"All units", start:()=>Boss.start()},
+  {id:"print", icon:"🖨️", name:"Print a Fresh Sheet", desc:"A new paper practice page every time, with the answer key on page 2.", tag:"Paper", start:()=>Print.show(), noStars:true},
+  {id:"key", icon:"📝", name:"Practice Sheet Key", desc:"Do the sheet on paper first, then tap to check each answer.", tag:"Answer key", start:()=>Key.show(), noStars:true},
+];
+function nextUp(){
+  if(Miss.count()>=3) return {id:"fix",icon:"🎯",name:"Fix My Mistakes",why:`You have ${Miss.count()} misses saved up. Clear those before starting anything new.`,start:()=>Fix.start()};
+  const order=["paint","sort","particle","crunch","atom","boss"];
+  for(const id of order){ if(stars(id)<2){ const G=GAMES.find(g=>g.id===id); return {...G, why:stars(id)?"Get 2 stars here to move to the next stop.":"Next stop on your path."}; } }
+  for(const id of order){ if(stars(id)<3){ const G=GAMES.find(g=>g.id===id); return {...G, why:"Everything is at 2 stars. Go for a perfect 3."}; } }
+  const G=GAMES.find(g=>g.id==="boss"); return {...G, why:"Every game is at 3 stars, so you're ready. Want one more boss fight?"};
+}
+function stars(id){ return store.get("stars."+id,0); }
+function setStars(id,n){ if(n>stars(id)){ store.set("stars."+id,n); toast("New best: "+"⭐".repeat(n)); } }
+function renderMenu(){
+  const g=$("#menuGrid"); g.innerHTML="";
+  let tot=0;
+  const nm=Miss.count();
+  if(nm){ const b=document.createElement("button"); b.className="card"; b.style.cssText="border-color:var(--bad);background:linear-gradient(135deg,#3a1424,#161d33)";
+    b.innerHTML=`<div style="font-size:30px">🎯</div><h3>Fix My Mistakes</h3><p><b style="color:var(--text)">${nm}</b> thing${nm>1?"s":""} you missed. Clear them before the quiz.</p><div style="margin-top:8px"><span class="tag">Smart review</span></div>`;
+    b.onclick=()=>{ beep("tap"); Fix.start(); }; g.appendChild(b); }
+  for(const G of GAMES){
+    const s=G.noStars?0:stars(G.id); tot+=s;
+    const b=document.createElement("button"); b.className="card";
+    b.innerHTML=`<div style="font-size:30px">${G.icon}</div>${G.noStars?"":`<div class="stars">${"⭐".repeat(s)}${"☆".repeat(3-s)}</div>`}<h3>${G.name}</h3><p>${G.desc}</p><div style="margin-top:8px"><span class="tag">${G.tag}</span></div>`;
+    b.onclick=()=>{ beep("tap"); G.start(); };
+    g.appendChild(b);
+  }
+  $("#starTotal").textContent=tot;
+  const nx=nextUp(), order=["paint","sort","particle","crunch","atom","boss"];
+  $("#nextUp").innerHTML=`<div class="nextup"><div class="ic">${nx.icon}</div><div class="tx"><span class="sub" style="color:#cfd6f3">Play next</span><br><b>${nx.name}</b><div class="sub" style="color:#dfe3ff">${nx.why}</div>
+    <div class="path">${order.map(id=>{const G=GAMES.find(g=>g.id===id);return `<span class="${stars(id)>=2?"done":id===nx.id?"now":""}">${stars(id)>=2?"✓ ":""}${G.name}</span>`;}).join("")}</div></div><button class="go" id="nextBtn" style="font-size:20px;padding:14px 26px">▶ Go</button></div>`;
+  $("#nextBtn").onclick=()=>{ beep("tap"); nx.start(); };
+  const quiz=new Date(2026,11,22), now=new Date(); now.setHours(0,0,0,0);
+  const d=Math.round((quiz-now)/864e5);
+  $("#daysLeft").textContent = d>1? `${d} days to go` : d===1? "Quiz is tomorrow!" : d===0? "Quiz day. You've got this." : "Quiz is done. Nice work.";
+}
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id)); window.scrollTo(0,0); }
+function home(){ Sort.stop(); show("menu"); renderMenu(); }
+$("#homeBtn").onclick=home;
+$("#muteBtn").textContent=muted?"🔇":"🔊";
+$("#muteBtn").onclick=()=>{ muted=!muted; store.set("muted",muted); $("#muteBtn").textContent=muted?"🔇":"🔊"; };
+function resultsHTML(title,score,of,starsN,extra=""){
+  return `<div class="results"><div style="font-size:42px">${"⭐".repeat(starsN)}${"☆".repeat(3-starsN)}</div><div class="big">${score} / ${of}</div><div class="sub">${title}</div>${extra}<div class="choices"><button class="go" data-act="next">Next up ▶</button><button class="go alt" data-act="again">Play again</button><button class="go alt" data-act="menu">Menu</button></div></div>`;
+}
+function wireResults(stage,again){ stage.querySelector('[data-act=again]').onclick=again; stage.querySelector('[data-act=menu]').onclick=home; const n=stage.querySelector('[data-act=next]'); if(n){ const nx=nextUp(); n.textContent=`Next: ${nx.name} ▶`; n.onclick=()=>{ Sort.stop(); nx.start(); }; } }
+
+/* ================= SORT STORM ================= */
+const Sort = (()=>{
+  let score, streak, best, timer, tLeft, cur, misses, answered, locked;
+  const POOL = EL.filter(e=>!BORDERLINE.has(e.z) && !(e.z>=57&&e.z<=71));
+  // weight the tricky ones (metalloids, hydrogen, nonmetals near the staircase) so they come up often
+  const TRICKY = [1,5,14,32,33,51,52,6,7,8,15,16,34,53,2,10,18,36,54,86,9,17,35,31,49,50,82,83,81];
+  const T=60;
+  function next(){
+    cur = Math.random()<.55 ? byZ(pick(TRICKY)) : pick(POOL);
+    locked=false;
+    $("#sortStage .tileHolder").innerHTML = tileHTML(cur,{hideM:true});
+    $("#sortStage .feedback").innerHTML="";
+    $("#sortStage").querySelectorAll(".choice").forEach(b=>b.className="choice "+b.dataset.k);
+  }
+  function answer(k,btn){
+    if(locked) return; locked=true; answered++;
+    const truth=cat(cur.z);
+    if(k===truth){ Miss.clear("sort:"+cur.z); score+=1+Math.min(streak,4); streak++; beep("good"); btn.classList.add("right");
+      $("#sortStage .feedback").innerHTML=`<span class="ok">✔ ${cur.n} is a ${truth}${streak>=3?` · ${streak} in a row!`:""}</span>`;
+      setTimeout(next,450);
+    } else { streak=0; misses.add(cur.z); Miss.add("sort:"+cur.z); beep("bad"); btn.classList.add("wrong");
+      $("#sortStage").querySelector(".choice."+truth).classList.add("right");
+      $("#sortStage .feedback").innerHTML=`<span class="no">✘ ${cur.n} is a ${truth}.</span><span class="why">${hint(cur.z)}</span>`;
+      setTimeout(next,1500);
+    }
+    $("#sortScore").textContent=score; $("#sortStreak").textContent=streak;
+  }
+  function hint(z){
+    if(z===1) return "Hydrogen sits on the metal side, but it's a nonmetal, and quizzes love to ask about it.";
+    if(METALLOIDS.has(z)) return "It touches the staircase line. The metalloids are B, Si, Ge, As, Sb, Te.";
+    if(NONMETALS.has(z)) return "Nonmetals live to the right of the staircase (plus hydrogen).";
+    return "Everything left of the staircase is a metal (except hydrogen).";
+  }
+  function start(){
+    show("sort"); score=0; streak=0; misses=new Set(); answered=0; tLeft=T; best=store.get("sortBest",0);
+    $("#sortScore").textContent=0; $("#sortStreak").textContent=0;
+    const st=$("#sortStage");
+    st.innerHTML=`<div class="timer"><i></i></div><div class="center"><div class="tileHolder"></div>
+      <div class="choices"><button class="choice metal" data-k="metal">Metal <span class="sub">(1)</span></button><button class="choice nonmetal" data-k="nonmetal">Nonmetal <span class="sub">(2)</span></button><button class="choice metalloid" data-k="metalloid">Metalloid <span class="sub">(3)</span></button></div>
+      <div class="feedback"></div><div class="note">Best: ${best} · Streaks add bonus points · Keys 1 / 2 / 3 work too</div></div>`;
+    st.querySelectorAll(".choice").forEach(b=>b.onclick=()=>answer(b.dataset.k,b));
+    next();
+    clearInterval(timer);
+    timer=setInterval(()=>{ tLeft-=.2; const bar=st.querySelector(".timer i"); if(bar) bar.style.width=Math.max(0,tLeft/T*100)+"%"; if(tLeft<=0) end(); },200);
+  }
+  function end(){
+    stop();
+    const st=$("#sortStage");
+    const s = score>=45?3:score>=25?2:score>=10?1:0; setStars("sort",s);
+    if(score>best){ store.set("sortBest",score); }
+    const missNames=[...misses].map(z=>byZ(z).n);
+    st.innerHTML = resultsHTML(score>best?"New high score!":`Points (best ${Math.max(best,score)})`, score, "", s,
+      `<p>${missNames.length? "Missed: <b>"+missNames.join(", ")+"</b> (they're pulsing on the table below)" : "No misses this round."}</p>${ptableHTML({miss:misses})}`)
+      .replace(` / </div>`,` pts</div>`);
+    wireResults(st,start);
+    if(s===3) { beep("win"); confetti(); }
+  }
+  function stop(){ clearInterval(timer); timer=null; }
+  document.addEventListener("keydown",ev=>{ if(!timer) return; const k={"1":"metal","2":"nonmetal","3":"metalloid"}[ev.key]; if(k){ answer(k,$("#sortStage .choice."+k)); } });
+  return {start,stop};
+})();
+
+/* ================= PAINT THE TABLE ================= */
+const Paint = (()=>{
+  const ROUNDS=[
+    {k:"metalloid", title:"Tap all 6 metalloids", tip:"They sit on the staircase line between metals and nonmetals."},
+    {k:"nonmetal", title:"Now tap every nonmetal", tip:"Right of the staircase, plus one sneaky one on the far left."},
+  ];
+  let r, revealed, found, oops, totalOops;
+  function start(){ show("paint"); r=0; revealed=new Set(); totalOops=0; round(); }
+  function targets(){ return EL.filter(e=>cat(e.z)===ROUNDS[r].k).map(e=>e.z); }
+  function round(){ found=0; oops=0; $("#pnOf").textContent=targets().length; render(); }
+  function render(){
+    const R0=ROUNDS[r];
+    $("#pnFound").textContent=found; $("#pnOops").textContent=totalOops;
+    $("#paintStage").innerHTML=`<div class="center"><div class="statement">${R0.title}</div><div class="sub">${R0.tip}</div></div>${ptableHTML({blank:true,revealed,pickable:true})}<div class="feedback"></div>`;
+    $("#paintStage").querySelectorAll(".c[data-z]").forEach(c=>c.onclick=()=>tap(+c.dataset.z,c));
+  }
+  function tap(z,c){
+    if(revealed.has(z)) return;
+    const e=byZ(z), k=cat(z);
+    if(k===ROUNDS[r].k){ revealed.add(z); found++; beep("good"); c.className="c "+k; $("#pnFound").textContent=found;
+      $("#paintStage .feedback").innerHTML=`<span class="ok">✔ ${e.n}</span>`;
+      if(found===targets().length) setTimeout(()=>{ if(r<ROUNDS.length-1){ r++; toast("Round 2!"); round(); } else end(); },600);
+    } else { oops++; totalOops++; beep("bad"); $("#pnOops").textContent=totalOops;
+      if(k!=="unk") Miss.add("sort:"+z);
+      $("#paintStage .feedback").innerHTML=`<span class="no">✘ ${e.n} is ${k==="unk"?"a borderline one (check your class chart)":"a "+k}</span>`;
+      c.style.outline="3px solid var(--bad)"; setTimeout(()=>c.style.outline="",700); }
+  }
+  function end(){
+    const s=totalOops===0?3:totalOops<=3?2:1; setStars("paint",s);
+    const st=$("#paintStage");
+    st.innerHTML=resultsHTML(`Elements found with ${totalOops} oops`,ROUNDS.reduce((a,R0)=>a+EL.filter(e=>cat(e.z)===R0.k).length,0),ROUNDS.reduce((a,R0)=>a+EL.filter(e=>cat(e.z)===R0.k).length,0),s,`<p class="sub">Everything you didn't paint is a metal. Most of the table is metals.</p>${ptableHTML({})}`);
+    wireResults(st,start); if(s===3){beep("win");confetti();}
+  }
+  return {start};
+})();
+
+/* ================= PARTICLE LAB ================= */
+const Part = (()=>{
+  const Q = PART_Q.map((q,idx)=>[q[0],q[1],idx]);
+
+  const INFO = {P:["Proton","var(--p)","+"],N:["Neutron","var(--n)","0"],E:["Electron","var(--e)","−"]};
+  const WHY = {
+    "PN":"Protons and neutrons are packed together in the nucleus.",
+    "P":"Protons are the positive ones, and their count is the atomic number.",
+    "N":"Neutrons are neutral, so they have no charge.",
+    "E":"Electrons are tiny, negative and zoom around outside the nucleus.",
+    "PE":"Atomic number = # protons = # electrons."
+  };
+  let order,i,score,sel,checked,missed;
+  function start(){ show("particle"); order=shuffle(Q); i=0; score=0; missed=[]; $("#partOf").textContent=order.length; render(); }
+  function render(){
+    sel=new Set(); checked=false;
+    $("#partNum").textContent=i+1; $("#partScore").textContent=score;
+    const [txt]=order[i];
+    $("#partStage").innerHTML=`<div class="center"><div class="sub">Which particle(s)? Tap one or two, then Check.</div><div class="statement">“${txt}”</div>
+      <div class="choices">${["P","N","E"].map(k=>`<button class="pbtn" data-k="${k}"><span class="dot" style="background:${INFO[k][1]}">${INFO[k][2]}</span>${INFO[k][0]}</button>`).join("")}</div>
+      <div class="choices"><button class="go" id="partCheck">Check</button></div><div class="feedback"></div></div>`;
+    $("#partStage").querySelectorAll(".pbtn").forEach(b=>b.onclick=()=>{ if(checked) return; beep("tap"); const k=b.dataset.k; sel.has(k)?sel.delete(k):sel.add(k); b.classList.toggle("sel"); });
+    $("#partCheck").onclick=check;
+  }
+  function check(){
+    if(checked){ i++; if(i>=order.length) return end(); return render(); }
+    if(sel.size===0){ toast("Pick at least one"); return; }
+    checked=true;
+    const ans=order[i][1], given=[...sel].sort().join(""), want=[...ans].sort().join("");
+    const ok=given===want;
+    $("#partStage").querySelectorAll(".pbtn").forEach(b=>{ const k=b.dataset.k; b.classList.remove("sel");
+      if(sel.has(k)) b.classList.add(ans.includes(k)?"right":"wrong"); else if(ans.includes(k)) b.classList.add("missed"); });
+    const names=[...ans].map(k=>INFO[k][0]+"s").join(" and ");
+    if(ok){ score++; beep("good"); Miss.clear("part:"+order[i][2]); } else { beep("bad"); Miss.add("part:"+order[i][2]); missed.push(order[i][0]+" → "+names); }
+    $("#partScore").textContent=score;
+    $("#partStage .feedback").innerHTML = (ok?`<span class="ok">✔ ${names}</span>`:`<span class="no">✘ It's ${names}${ans.length===2?" (two answers!)":""}</span>`)+`<span class="why">${WHY[ans]}</span>`;
+    $("#partCheck").textContent = i+1>=order.length? "See results" : "Next →";
+  }
+  function end(){
+    const n=order.length, s= score===n?3: score>=n-2?2: score>=n/2?1:0; setStars("particle",s);
+    const st=$("#partStage");
+    st.innerHTML=resultsHTML("Particle facts",score,n,s, missed.length?`<ul class="misslist">${missed.map(m=>`<li>${m}</li>`).join("")}</ul>`:"<p>Perfect score on particles.</p>");
+    wireResults(st,start); if(s===3){beep("win");confetti();}
+  }
+  return {start};
+})();
+
+/* ================= NUMBER CRUNCH ================= */
+const Crunch = (()=>{
+  const PRACTICE=[28,37,54,76,24]; // the review sheet's own table: Ni, Rb, Xe, Os, Cr
+  const POOL = EL.filter(massOK).map(e=>e.z);
+  let qs,i,score,checked,missed;
+  function build(){
+    const list=[];
+    const pz=shuffle(PRACTICE).slice(0,3);
+    pz.forEach(z=>list.push({type:"full",z}));
+    const others=shuffle(POOL.filter(z=>!PRACTICE.includes(z)));
+    const types=["full","full","reverse","reverse","electrons","neutronsOnly","full"];
+    types.forEach((t,k)=>list.push({type:t,z:others[k]}));
+    return shuffle(list);
+  }
+  function start(){ show("crunch"); qs=build(); i=0; score=0; missed=[]; render(); }
+  function render(){
+    checked=false; const q=qs[i], e=byZ(q.z);
+    $("#crNum").textContent=i+1; $("#crScore").textContent=score;
+    let prompt, fields, tile;
+    if(q.type==="full"){ prompt="Fill in the row the same way as the review sheet table. Round the atomic mass to a whole number."; tile=tileHTML(e);
+      fields=[["Atomic #",e.z],["Atomic mass",roundMass(e)],["Protons",e.z],["Neutrons",neutrons(e)],["Electrons",e.z]]; }
+    else if(q.type==="neutronsOnly"){ prompt="How many neutrons? (Atomic mass − atomic number)"; tile=tileHTML(e); fields=[["Neutrons",neutrons(e)]]; }
+    else if(q.type==="electrons"){ prompt="Mystery atom has this many electrons. Which element is it? Give its atomic number and protons."; tile=`<div class="tile"><div class="z">?</div><div class="sym" style="font-size:28px;line-height:1.3">${e.z} e⁻</div><div class="nm">Mystery atom</div><div class="ms"></div></div>`;
+      fields=[["Atomic #",e.z],["Protons",e.z]]; }
+    else { prompt=`Mystery atom: ${e.z} protons and ${neutrons(e)} neutrons. What's its rounded atomic mass, and how many electrons?`; tile=`<div class="tile"><div class="z">?</div><div class="sym" style="font-size:26px;line-height:1.35">${e.z}p<br>${neutrons(e)}n</div><div class="nm">Mystery atom</div><div class="ms"></div></div>`;
+      fields=[["Atomic mass",roundMass(e)],["Electrons",e.z]]; }
+    q.fields=fields;
+    $("#crStage").innerHTML=`<div class="center"><div class="sub" style="margin-bottom:10px">${prompt}</div>${tile}
+      <div class="numrow">${fields.map((f,k)=>`<label>${f[0]}<input inputmode="numeric" data-k="${k}" autocomplete="off"></label>`).join("")}</div>
+      <div class="choices"><button class="go" id="crCheck">Check</button></div><div class="feedback"></div>
+      <div class="note">${PRACTICE.includes(e.z)?"📄 This one is from your review sheet.":"Tip: protons = electrons = atomic number."}</div></div>`;
+    const inputs=$("#crStage").querySelectorAll("input"); inputs[0].focus();
+    inputs.forEach((inp,k)=>inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ if(k<inputs.length-1 && !checked) inputs[k+1].focus(); else check(); } }));
+    $("#crCheck").onclick=check;
+  }
+  function check(){
+    if(checked){ i++; if(i>=qs.length) return end(); return render(); }
+    const q=qs[i], e=byZ(q.z); const inputs=[...$("#crStage").querySelectorAll("input")];
+    if(inputs.some(x=>x.value.trim()==="")){ toast("Fill every box first"); return; }
+    checked=true; let ok=true;
+    inputs.forEach((inp,k)=>{ const want=q.fields[k][1]; const good=parseInt(inp.value,10)===want; inp.classList.add(good?"right":"wrong"); if(!good){ ok=false; inp.value=inp.value+" → "+want; } inp.disabled=true; });
+    let why;
+    if(q.type==="electrons") why=`${e.z} electrons means ${e.z} protons, so it's <b>${e.n} (${e.s})</b>.`;
+    else if(q.type==="reverse") why=`${e.z} protons makes it <b>${e.n}</b>. Mass = ${e.z} + ${neutrons(e)} = ${roundMass(e)}. Electrons = protons = ${e.z}.`;
+    else why=`${fmtMass(e)} rounds to ${roundMass(e)}. Neutrons = ${roundMass(e)} − ${e.z} = ${neutrons(e)}.`;
+    if(ok){ score++; beep("good"); Miss.clear("crunch:"+e.z); } else { beep("bad"); Miss.add("crunch:"+e.z); missed.push(e.n); }
+    $("#crScore").textContent=score;
+    $("#crStage .feedback").innerHTML=(ok?`<span class="ok">✔ Nailed it</span>`:`<span class="no">✘ Not quite</span>`)+`<span class="why">${why}</span>`;
+    $("#crCheck").textContent=i+1>=qs.length?"See results":"Next →";
+  }
+  function end(){
+    const s=score>=10?3:score>=8?2:score>=5?1:0; setStars("crunch",s);
+    const st=$("#crStage"); st.innerHTML=resultsHTML("Atoms cracked",score,qs.length,s,missed.length?`<p>Redo these: <b>${missed.join(", ")}</b></p>`:"<p>Perfect math.</p>");
+    wireResults(st,start); if(s===3){beep("win");confetti();}
+  }
+  return {start};
+})();
+
+/* ================= ATOM ARCHITECT ================= */
+// seat geometry: level 1 and level 4 have one pair at the top; levels 2 and 3 have 4 pairs (top, right, bottom, left)
+const R=[0,62,102,142,180], CX=210, CY=210;
+function seatList(){
+  const seats=[]; // {lvl, pos, idx, x, y}
+  const ang={top:-90,right:0,bottom:90,left:180};
+  const layout={1:["top"],2:["top","right","bottom","left"],3:["top","right","bottom","left"],4:["top"]};
+  for(let L=1;L<=4;L++) for(const p of layout[L]) for(let k=0;k<2;k++){
+    const a=(ang[p]+(k?7:-7)*(120/R[L]))*Math.PI/180;
+    seats.push({lvl:L,pos:p,idx:k,x:CX+R[L]*Math.cos(a),y:CY+R[L]*Math.sin(a)});
+  }
+  return seats;
+}
+const SEATS=seatList();
+function atomSVG(z,filled,opts={}){
+  const levels=opts.levels||4;
+  const pad=R[levels]+22; let h=`<svg class="atom" viewBox="${CX-pad} ${CY-pad} ${pad*2} ${pad*2}">`;
+  for(let L=levels;L>=1;L--) h+=`<circle cx="${CX}" cy="${CY}" r="${R[L]}" fill="none" stroke="#3a4678" stroke-width="2"/><text x="${CX+R[L]*0.72}" y="${CY+R[L]*0.72+4}" fill="#56619a" font-size="11" font-weight="700">L${L}</text>`;
+  h+=`<circle cx="${CX}" cy="${CY}" r="34" fill="#2a1830" stroke="#ff5d73" stroke-width="2"/>`;
+  h+=`<text x="${CX}" y="${CY-4}" text-anchor="middle" fill="#ff9fae" font-weight="900" font-size="15">${opts.p??"?"}p</text><text x="${CX}" y="${CY+15}" text-anchor="middle" fill="#cfd6f3" font-weight="900" font-size="15">${opts.n??"?"}n</text>`;
+  SEATS.forEach((s,k)=>{ if(s.lvl>levels) return; const on=filled.has(k);
+    h+=`<g class="seat" data-k="${k}"><circle class="slot" cx="${s.x}" cy="${s.y}" r="11"/>${on?`<circle cx="${s.x}" cy="${s.y}" r="8.5" fill="#5ec8ff" stroke="#fff" stroke-width="1.5"/><text x="${s.x}" y="${s.y+4}" text-anchor="middle" font-size="12" font-weight="900" fill="#06263a">−</text>`:""}</g>`; });
+  return h+`</svg>`;
+}
+function judgeAtom(z,filled){
+  const want=shells(z); const issues=[];
+  const count=[0,0,0,0,0], perPos={};
+  filled.forEach(k=>{ const s=SEATS[k]; count[s.lvl]++; const key=s.lvl+s.pos; perPos[key]=(perPos[key]||0)+1; });
+  const total=count.slice(1).reduce((a,b)=>a+b,0);
+  const r={total:total===z, inner:true, spread:true};
+  for(let L=1;L<=4;L++){ if((count[L]||0)!==(want[L-1]||0)) r.inner=false; }
+  for(const L of [2,3]){ const c=count[L]; if(c>0 && c<=4){ for(const p of ["top","right","bottom","left"]) if((perPos[L+p]||0)>1) r.spread=false; }
+    if(c>4){ for(const p of ["top","right","bottom","left"]) if(!(perPos[L+p])) r.spread=false; } }
+  return r;
+}
+const Atom = (()=>{
+  const SHEET=[9,19,4,13]; // F, K, Be, Al from the practice sheet
+  let list,i,score,filled,checked;
+  function start(){ show("atom"); const extra=shuffle([3,6,7,8,10,11,12,14,15,16,17,18,20]).slice(0,2); list=[...SHEET,...extra]; i=0; score=0; render(); }
+  function render(){
+    filled=new Set(); checked=false; const e=byZ(list[i]);
+    $("#atNum").textContent=i+1; $("#atScore").textContent=score;
+    $("#atStage").innerHTML=`<div class="atomwrap"><div id="atSvg"></div>
+      <div><div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">${tileHTML(e)}</div>
+      <div class="numrow" style="justify-content:flex-start;margin-top:4px"><label>Protons<input id="atP" inputmode="numeric"></label><label>Neutrons<input id="atN" inputmode="numeric"></label></div>
+      <div class="rules" style="margin-top:12px"><b>Tap the dotted seats to add electrons.</b><ol id="atRules">
+        <li data-r="total">Right total number of electrons</li>
+        <li data-r="inner">Lowest levels filled first (2, 8, 8, 2)</li>
+        <li data-r="spread">Spread out before pairing up (electrons repel)</li>
+        <li data-r="pn">Protons and neutrons in the nucleus</li></ol>
+        <div class="sub" style="margin-top:6px">Electrons placed: <b id="atCount">0</b></div></div>
+      <div class="choices" style="justify-content:flex-start"><button class="go" id="atCheck">Check</button><button class="go alt" id="atClear">Clear</button></div>
+      <div class="feedback" style="text-align:left"></div></div></div>`;
+    draw();
+    ["#atP","#atN"].forEach(s=>$(s).addEventListener("input",draw));
+    $("#atClear").onclick=()=>{ if(checked) return; filled.clear(); draw(); };
+    $("#atCheck").onclick=check;
+  }
+  function draw(){
+    const p=$("#atP").value.trim(), n=$("#atN").value.trim();
+    $("#atSvg").innerHTML=atomSVG(list[i],filled,{p:p||"?",n:n||"?"});
+    $("#atCount").textContent=filled.size;
+    $("#atSvg").querySelectorAll(".seat").forEach(g=>g.onclick=()=>{ if(checked) return; const k=+g.dataset.k; filled.has(k)?filled.delete(k):filled.add(k); beep("tap"); draw(); });
+  }
+  function check(){
+    if(checked){ i++; if(i>=list.length) return end(); return render(); }
+    const z=list[i], e=byZ(z); const r=judgeAtom(z,filled);
+    r.pn = parseInt($("#atP").value,10)===z && parseInt($("#atN").value,10)===neutrons(e);
+    const ok=r.total&&r.inner&&r.spread&&r.pn;
+    $("#atRules").querySelectorAll("li").forEach(li=>li.className=r[li.dataset.r]?"good":"bad");
+    checked=true;
+    if(ok){ score++; beep("good"); Miss.clear("atom:"+z); } else { beep("bad"); Miss.add("atom:"+z); }
+    $("#atScore").textContent=score;
+    const sh=shells(z).join(", ");
+    $("#atStage .feedback").innerHTML=(ok?`<span class="ok">✔ Beautiful ${e.n} atom</span>`:`<span class="no">✘ Check the red rules</span>`)+`<span class="why">${e.n}: ${z} electrons → levels hold ${sh}. Nucleus: ${z}p, ${neutrons(e)}n.</span>`+(ok?"":`<button class="go alt" id="atShow" style="margin-top:8px">Show me the right drawing</button>`);
+    if(!ok) $("#atShow").onclick=()=>{ $("#atRules").querySelectorAll("li").forEach(li=>li.className=""); filled=answerSeats(z); $("#atP").value=z; $("#atN").value=neutrons(e); draw(); };
+    $("#atCheck").textContent=i+1>=list.length?"See results":"Next →";
+  }
+  function end(){
+    const s=score>=6?3:score>=4?2:score>=2?1:0; setStars("atom",s);
+    const st=$("#atStage"); st.innerHTML=resultsHTML("Atoms built",score,list.length,s); wireResults(st,start); if(s===3){beep("win");confetti();}
+  }
+  return {start};
+})();
+function answerSeats(z){
+  const out=new Set(); const sh=shells(z);
+  sh.forEach((cnt,li)=>{ const L=li+1; const idx=SEATS.map((s,k)=>({s,k})).filter(o=>o.s.lvl===L);
+    if(L===1||L===4){ idx.slice(0,cnt).forEach(o=>out.add(o.k)); return; }
+    const order=["top","right","bottom","left"]; let placed=0;
+    for(const round of [0,1]) for(const p of order){ if(placed>=cnt) break; const o=idx.find(o=>o.s.pos===p&&o.s.idx===round); out.add(o.k); placed++; } });
+  return out;
+}
+
+/* ================= FINAL BOSS ================= */
+const Boss = (()=>{
+  let hp, max=12, hearts, q, locked, asked;
+  function genQ(){
+    const t=pick(["sort","sort","part","part","mass","neut","p","e","shell","lvl","rule","sym"]);
+    const e = pick(EL.filter(x=>massOK(x)&&x.z<=56));
+    switch(t){
+      case "sort": return sortQ(pick([1,5,14,32,33,51,52,6,8,15,16,34,53,10,18,36,54,3,11,12,19,20,23,26,29,30,47,56,79,80,82,50]));
+      case "part": return pick([
+        {q:"Which particle has a <b>negative</b> charge?",a:"Electron",opts:["Proton","Neutron","Electron"],why:"Electrons are negative."},
+        {q:"Which particle has <b>no charge</b>?",a:"Neutron",opts:["Proton","Neutron","Electron"],why:"Neutrons are neutral."},
+        {q:"Which particle makes each element <b>unique</b>?",a:"Proton",opts:["Proton","Neutron","Electron"],why:"The number of protons decides the element."},
+        {q:"Which particle is <b>MUCH smaller</b> than the others?",a:"Electron",opts:["Proton","Neutron","Electron"],why:"Protons and neutrons are about the same size; electrons are tiny."},
+        {q:"Where are <b>electrons</b> found?",a:"Outside the nucleus in energy levels",opts:["In the nucleus","Outside the nucleus in energy levels","Inside the protons"],why:"Electrons zip around outside the nucleus."},
+        {q:"What is in the <b>nucleus</b>?",a:"Protons and neutrons",opts:["Protons and electrons","Protons and neutrons","Only electrons"],why:"Protons + neutrons = nucleus."},
+        {q:"What does the <b>atomic number</b> tell you?",a:"Number of protons (and electrons)",opts:["Number of neutrons","Number of protons (and electrons)","Protons plus neutrons"],why:"Atomic number = protons = electrons."},
+        {q:"<b>Atomic mass</b> equals…",a:"Protons + neutrons",opts:["Protons + electrons","Protons + neutrons","Neutrons − protons"],why:"Atomic mass is protons plus neutrons."},
+        {q:"A <b>chemical symbol</b> is…",a:"An abbreviation of the English or Latin name",opts:["The number of protons","An abbreviation of the English or Latin name","The atom's mass"],why:"Like Fe (ferrum, Latin for iron)."},
+      ]);
+      case "mass": return numQ(`<b>${e.n}</b>'s atomic mass on the table is ${fmtMass(e)}. Rounded?`, roundMass(e), `${fmtMass(e)} rounds to ${roundMass(e)}.`);
+      case "neut": return neutQ(e.z);
+      case "p": return numQ(`How many <b>protons</b> in ${e.n} (atomic # ${e.z})?`, e.z, "Protons = atomic number.");
+      case "e": return numQ(`How many <b>electrons</b> in ${e.n} (atomic # ${e.z})?`, e.z, "Electrons = atomic number.");
+      case "shell": return shellQ(2+rnd(19));
+      case "lvl":{ const L=1+rnd(4); const cap=[2,8,8,2][L-1]; return {q:`How many seats does <b>energy level ${L}</b> have (for the first 20 elements)?`,a:String(cap),opts:shuffle(["2","8","18","4"]),why:"Level 1: 2, Level 2: 8, Level 3: 8, Level 4: 2."}; }
+      case "rule": return pick([
+        {q:"Which energy level do you fill <b>first</b>?",a:"The one closest to the nucleus",opts:["The one closest to the nucleus","The outermost one","Any level"],why:"Lowest level first."},
+        {q:"Why do electrons spread out around a level before pairing?",a:"Negative charges repel",opts:["Negative charges repel","They are attracted to neutrons","They are too big to fit"],why:"Like charges push apart."},
+        {q:"Seats within each level come in…",a:"Pairs",opts:["Pairs","Threes","Singles only"],why:"Seats come in pairs."},
+        {q:"The periodic table is arranged in order of increasing…",a:"Atomic number",opts:["Atomic mass","Atomic number","Number of neutrons"],why:"In order of # of protons."},
+      ]);
+      case "sym":{ const el=pick([byZ(26),byZ(11),byZ(19),byZ(47),byZ(79),byZ(82),byZ(50),byZ(80),byZ(29)]);
+        const opts=shuffle([el.n,...shuffle(EL.filter(x=>x.z!==el.z&&x.z<=56)).slice(0,3).map(x=>x.n)]);
+        return {q:`Which element has the symbol <b>${el.s}</b>?`,a:el.n,opts,why:`${el.s} comes from its ${["Fe","Na","K","Ag","Au","Pb","Sn","Hg","Cu"].includes(el.s)?"Latin":"English"} name.`}; }
+    }
+  }
+  function start(){ show("boss"); hp=max; hearts=5; asked=new Set(); next(); }
+  function heartsHTML(){ $("#hearts").textContent="❤️".repeat(hearts)+"🤍".repeat(5-hearts); }
+  function next(){
+    let tries=0; do{ q=genQ(); tries++; } while(asked.has(q.q) && tries<30); asked.add(q.q);
+    locked=false; heartsHTML();
+    $("#bossStage").innerHTML=`<div class="center"><div class="boss" id="bossFace">👾</div><div class="bossbar"><i style="width:${hp/max*100}%"></i></div>
+      <div class="statement" style="font-size:20px">${q.q}</div><div class="mc">${q.opts.map(o=>`<button class="choice">${o}</button>`).join("")}</div><div class="feedback"></div></div>`;
+    $("#bossStage").querySelectorAll(".mc .choice").forEach(b=>b.onclick=()=>answer(b));
+  }
+  function answer(b){
+    if(locked) return; locked=true;
+    const ok=b.textContent===q.a;
+    $("#bossStage").querySelectorAll(".mc .choice").forEach(x=>{ if(x.textContent===q.a) x.classList.add("right"); });
+    if(q.key){ ok?Miss.clear(q.key):Miss.add(q.key); }
+    if(ok){ hp--; beep("good"); const f=$("#bossFace"); f.classList.add("hit"); $("#bossStage .bossbar i").style.width=(hp/max*100)+"%";
+      $("#bossStage .feedback").innerHTML=`<span class="ok">💥 Direct hit!</span><span class="why">${q.why}</span>`; }
+    else { hearts--; beep("bad"); b.classList.add("wrong"); heartsHTML();
+      $("#bossStage .feedback").innerHTML=`<span class="no">Ouch. -1 heart</span><span class="why">${q.why}</span>`; }
+    setTimeout(()=>{ if(hp<=0) return win(); if(hearts<=0) return lose(); next(); }, ok?900:2200);
+  }
+  function win(){ const s=hearts>=4?3:hearts>=2?2:1; setStars("boss",s); beep("win"); confetti();
+    const st=$("#bossStage"); st.innerHTML=`<div class="results"><div style="font-size:64px">🏆</div><div class="big">Boss defeated!</div><div style="font-size:36px">${"⭐".repeat(s)}${"☆".repeat(3-s)}</div><p class="sub">Hearts left: ${hearts}</p><div class="choices"><button class="go" data-act="again">Rematch</button><button class="go alt" data-act="menu">Menu</button></div></div>`; wireResults(st,start); }
+  function lose(){ const st=$("#bossStage"); st.innerHTML=`<div class="results"><div style="font-size:64px">👾</div><div class="big">So close</div><p class="sub">Boss had ${hp} HP left. New questions every round.</p><div class="choices"><button class="go" data-act="again">Rematch</button><button class="go alt" data-act="menu">Menu</button></div></div>`; wireResults(st,start); }
+  return {start};
+})();
+
+/* ================= FIX MY MISTAKES ================= */
+// each missed item comes back until it's answered right twice in a row
+const Fix = (()=>{
+  let queue, streak, q, locked, fixed;
+  function start(){ show("fix"); queue=shuffle(Object.keys(Miss.all())); streak={}; fixed=0; next(); }
+  function next(){
+    $("#fixLeft").textContent=queue.length;
+    if(!queue.length) return done();
+    const k=queue[0]; q=qFromKey(k); locked=false;
+    $("#fixStage").innerHTML=`<div class="center"><div class="sub">Each one needs <b>2 right in a row</b> to be fixed${streak[k]?` · <span class="ok">1 more!</span>`:""}</div>
+      <div class="statement" style="font-size:20px">${q.q}</div><div class="mc">${q.opts.map(o=>`<button class="choice">${o}</button>`).join("")}</div><div class="feedback"></div></div>`;
+    $("#fixStage").querySelectorAll(".mc .choice").forEach(b=>b.onclick=()=>answer(b,k));
+  }
+  function answer(b,k){
+    if(locked) return; locked=true;
+    const ok=b.textContent===q.a;
+    $("#fixStage").querySelectorAll(".mc .choice").forEach(x=>{ if(x.textContent===q.a) x.classList.add("right"); });
+    queue.shift();
+    if(ok){ beep("good"); streak[k]=(streak[k]||0)+1;
+      if(streak[k]>=2){ Miss.clear(k); fixed++; $("#fixStage .feedback").innerHTML=`<span class="ok">✔ Fixed for good!</span><span class="why">${q.why}</span>`; }
+      else { queue.splice(Math.min(3,queue.length),0,k); $("#fixStage .feedback").innerHTML=`<span class="ok">✔ Right. It'll come back once more.</span><span class="why">${q.why}</span>`; } }
+    else { beep("bad"); b.classList.add("wrong"); streak[k]=0; queue.splice(Math.min(2,queue.length),0,k);
+      $("#fixStage .feedback").innerHTML=`<span class="no">✘ Not yet. It'll come back soon.</span><span class="why">${q.why}</span>`; }
+    setTimeout(next, ok?900:2000);
+  }
+  function done(){
+    beep("win"); if(fixed) confetti();
+    const st=$("#fixStage"); st.innerHTML=`<div class="results"><div style="font-size:60px">🧹</div><div class="big">${fixed?`${fixed} mistake${fixed>1?"s":""} fixed`:"Nothing to fix"}</div><p class="sub">Your mistake list is empty. Anything you miss in the other games will show up here.</p><div class="choices"><button class="go" data-act="menu">Menu</button></div></div>`;
+    st.querySelector('[data-act=menu]').onclick=home;
+  }
+  return {start};
+})();
+
+/* ================= PRINTABLE SHEET ================= */
+const Print = (()=>{
+  function ringsSVG(n){ let h='<svg viewBox="0 0 200 200" width="150" height="150">'; for(let L=n;L>=1;L--) h+=`<circle cx="100" cy="100" r="${18+L*19}" fill="none" stroke="#333" stroke-width="1.5"/>`; return h+'<circle cx="100" cy="100" r="20" fill="none" stroke="#333" stroke-width="1.5"/></svg>'; }
+  function make(){
+    const mm=shuffle([5,14,32,33,51,52,...shuffle([1,6,7,8,9,15,16,17,34,35,53,10,18,36,54,86]).slice(0,4),...shuffle([3,11,12,19,20,22,23,25,26,29,30,47,50,56,74,78,79,80,82]).slice(0,4)]).slice(0,8);
+    const tb=shuffle(EL.filter(e=>massOK(e)&&e.z<=83&&!(e.z>=57&&e.z<=71)).map(e=>e.z)).slice(0,5);
+    const at=shuffle([3,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20]).slice(0,4);
+    const head=`<h1>Atom Quest Practice Sheet</h1><div>Name: <span class="blank"></span> &nbsp; Quiz: Dec 22</div><div style="font-size:13px;color:#555;margin-top:4px">Use your class periodic table.</div>`;
+    const q1=`<h2>1. Metal, nonmetal, or metalloid?</h2><table>${[0,2,4,6].map(i=>`<tr><td style="text-align:left;width:20%">${byZ(mm[i]).n}</td><td style="width:30%"></td><td style="text-align:left;width:20%">${byZ(mm[i+1]).n}</td><td style="width:30%"></td></tr>`).join("")}</table>`;
+    const q2=`<h2>2. Fill in the chart (round atomic mass to a whole number)</h2><table><tr><th></th><th>Atomic #</th><th>Atomic Mass</th><th># Protons</th><th># Neutrons</th><th># Electrons</th></tr>${tb.map(z=>`<tr><th>${byZ(z).n}</th><td></td><td></td><td></td><td></td><td></td></tr>`).join("")}</table>`;
+    const q3=`<h2>3. Draw the electrons (you may not need every ring)</h2><div class="rings">${at.map(z=>`<div><b>${byZ(z).n}</b><br>${ringsSVG(4)}</div>`).join("")}</div>`.replace(/width="150" height="150"/g,'width="115" height="115"');
+    const fb=shuffle([
+      ["The ______ is found in the nucleus and has a positive charge.","proton"],
+      ["The ______ has no charge.","neutron"],["The ______ is MUCH smaller than the others and is negative.","electron"],
+      ["# of neutrons = ______ − ______","atomic mass − atomic number"],["Energy level 2 holds ______ electrons.","8"],
+      ["Fill the level ______ to the nucleus first.","closest"],["The number of ______ makes each element unique.","protons"]]).slice(0,5);
+    const q4=`<h2>4. Fill in the blanks</h2><ol>${fb.map(x=>`<li style="margin:8px 0">${x[0]}</li>`).join("")}</ol>`;
+    const key=`<div class="keypage"><h1>Answer Key</h1>
+      <p><b>1.</b> ${mm.map(z=>`${byZ(z).n}: ${CATNAME[cat(z)]}`).join(" · ")}</p>
+      <p><b>2.</b></p><table><tr><th></th><th>Atomic #</th><th>Mass</th><th>p</th><th>n</th><th>e</th></tr>${tb.map(z=>{const e=byZ(z);return `<tr><th>${e.n}</th><td>${e.z}</td><td>${roundMass(e)}</td><td>${e.z}</td><td>${neutrons(e)}</td><td>${e.z}</td></tr>`;}).join("")}</table>
+      <p><b>3.</b> ${at.map(z=>`${byZ(z).n}: ${shells(z).join(", ")} (spread out before pairing)`).join(" · ")}</p>
+      <p><b>4.</b> ${fb.map((x,i)=>`(${i+1}) ${x[1]}`).join(" · ")}</p></div>`;
+    $("#printSheet").innerHTML=`<div class="sheet">${head}${q1}${q2}${q3}${q4}${key}</div>`;
+  }
+  function show(){ window.show("print"); make(); $("#prNew").onclick=make; $("#prGo").onclick=()=>{ try{ window.print(); }catch(e){} toast("If no print window opened, press Ctrl+P (Cmd+P on Mac)"); }; }
+  return {show};
+})();
+
+/* ================= PRACTICE SHEET KEY ================= */
+const Key = (()=>{
+  function h(x){ return `<span class="hide" title="Tap to reveal">${x}</span>`; }
+  function show(){
+    window.show("key");
+    const mm=[["Germanium",32],["Tellurium",52],["Vanadium",23],["Barium",56],["Krypton",36]];
+    const tbl=[28,37,54,76,24].map(byZ);
+    const draw=[9,19,4,13];
+    const st=$("#keyStage");
+    st.innerHTML=`<p class="sub">Do the practice page on paper first. Then tap any blurred box to check it, or <button class="iconbtn reveal" id="revealAll">reveal everything</button></p>
+      <h3>1. Metal, nonmetal or metalloid?</h3>
+      <table><tr><th>Element</th><th>Answer</th></tr>${mm.map(([n,z])=>`<tr><td>${n}</td><td>${h(CATNAME[cat(z)])}</td></tr>`).join("")}</table>
+      <h3>2a. Protons, neutrons, electrons</h3>
+      <table><tr><th></th><th>Location</th><th>Charge</th><th>Relative size</th><th>How to find the number</th></tr>
+        <tr><th>Protons</th><td>${h("Nucleus (center)")}</td><td>${h("Positive (+)")}</td><td>${h("About the same as neutrons")}</td><td>${h("= Atomic number")}</td></tr>
+        <tr><th>Neutrons</th><td>${h("Nucleus (center)")}</td><td>${h("None (neutral)")}</td><td>${h("About the same as protons")}</td><td>${h("Atomic mass − atomic number")}</td></tr>
+        <tr><th>Electrons</th><td>${h("Outside the nucleus, in energy levels")}</td><td>${h("Negative (−)")}</td><td>${h("MUCH smaller")}</td><td>${h("= Atomic number")}</td></tr></table>
+      <h3>2b. The numbers</h3>
+      <table><tr><th></th><th>Atomic #</th><th>Atomic mass</th><th># Protons</th><th># Neutrons</th><th># Electrons</th></tr>
+        ${tbl.map(e=>`<tr><th>${e.n}</th><td>${h(e.z)}</td><td>${h(roundMass(e))} <span class="sub">(${fmtMass(e)})</span></td><td>${h(e.z)}</td><td>${h(neutrons(e))}</td><td>${h(e.z)}</td></tr>`).join("")}</table>
+      <p class="note">Masses are rounded to the nearest whole number for the neutron formula. If your class periodic table shows slightly different decimals, the rounded number should still match.</p>
+      <h3>3. Electron drawings</h3>
+      <div class="grid">${draw.map(z=>{const e=byZ(z);return `<div class="card center"><b>${e.n}</b> <span class="sub">${z} electrons → ${shells(z).join(", ")}</span><div class="hide" style="margin-top:6px">${atomSVG(z,answerSeats(z),{p:z,n:neutrons(e),levels:Math.max(shells(z).length,1)})}</div></div>`;}).join("")}</div>`;
+    st.querySelectorAll(".hide").forEach(x=>x.onclick=()=>{ x.classList.remove("hide"); beep("tap"); });
+    $("#revealAll").onclick=()=>st.querySelectorAll(".hide").forEach(x=>x.classList.remove("hide"));
+  }
+  return {show};
+})();
+
+renderMenu();
+</script>
+</body>
+</html>
