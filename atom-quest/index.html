@@ -78,6 +78,7 @@ button.card:hover{transform:translateY(-2px);border-color:var(--accent)}
 .numrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .numrow label{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--muted)}
 .numrow input{width:96px;font:inherit;font-size:24px;font-weight:800;text-align:center;padding:8px;border-radius:12px;border:2px solid var(--line);background:#0b1020;color:var(--text)}
+.numrow .fhint{font-size:12px;font-weight:600;color:var(--metalloid);margin-top:-4px}
 .numrow input.right{border-color:var(--good)} .numrow input.wrong{border-color:var(--bad)}
 .atomwrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
 svg.atom{width:min(420px,92vw);height:auto;touch-action:manipulation}
@@ -103,6 +104,8 @@ svg.atom{width:min(420px,92vw);height:auto;touch-action:manipulation}
 .key .hide{filter:blur(7px);cursor:pointer;user-select:none}
 .key h3{margin:18px 0 6px}
 .reveal{font-size:13px}
+.crhelp{background:var(--panel2);border-radius:14px;padding:12px 14px;max-width:480px;margin:12px auto 0;text-align:left;font-size:15px}
+.crhelp ul{margin:6px 0 0;padding-left:18px}.crhelp li{margin:4px 0}
 .results{text-align:center}
 .results .big{margin:6px 0}
 .misslist{margin:12px auto 0;max-width:520px;text-align:left;font-size:15px}
@@ -561,13 +564,25 @@ const Crunch = (()=>{
     else { prompt=`Mystery atom: ${e.z} protons and ${neutrons(e)} neutrons. What's its rounded atomic mass, and how many electrons?`; tile=`<div class="tile"><div class="z">?</div><div class="sym" style="font-size:26px;line-height:1.35">${e.z}p<br>${neutrons(e)}n</div><div class="nm">Mystery atom</div><div class="ms"></div></div>`;
       fields=[["Atomic mass",roundMass(e)],["Electrons",e.z]]; }
     q.fields=fields;
+    const tips=fields.map(f=>`<li><b>${f[0]}:</b> ${helpFor(f[0],q,e)}</li>`).join("");
     $("#crStage").innerHTML=`<div class="center"><div class="sub" style="margin-bottom:10px">${prompt}</div>${tile}
-      <div class="numrow">${fields.map((f,k)=>`<label>${f[0]}<input inputmode="numeric" data-k="${k}" autocomplete="off"></label>`).join("")}</div>
-      <div class="choices"><button class="go" id="crCheck">Check</button></div><div class="feedback"></div>
+      <div class="numrow">${fields.map((f,k)=>`<label>${f[0]}${f[0]==="Neutrons"?`<span class="fhint">rounded mass − atomic #</span>`:""}<input inputmode="numeric" data-k="${k}" autocomplete="off"></label>`).join("")}</div>
+      <div class="choices"><button class="go" id="crCheck">Check</button><button class="go alt" id="crHelp">Help</button></div>
+      <div class="crhelp" id="crHelpBox" hidden><b>How to work out each box</b><ul>${tips}</ul></div><div class="feedback"></div>
       <div class="note">${PRACTICE.includes(e.z)?"📄 This one is from your review sheet.":"Tip: protons = electrons = atomic number."}</div></div>`;
     const inputs=$("#crStage").querySelectorAll("input"); inputs[0].focus();
     inputs.forEach((inp,k)=>inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ if(k<inputs.length-1 && !checked) inputs[k+1].focus(); else check(); } }));
     $("#crCheck").onclick=check;
+    $("#crHelp").onclick=()=>{ beep("tap"); const hb=$("#crHelpBox"); hb.hidden=!hb.hidden; $("#crHelp").textContent=hb.hidden?"Help":"Hide help"; };
+  }
+  function helpFor(label,q,e){
+    const p=q.type==="reverse"?`${e.z}`:"the atomic number";
+    if(label==="Atomic #") return q.type==="electrons"?`In a normal atom, electrons = protons = atomic number. It has ${e.z} electrons.`:"The whole number at the top-left of the tile.";
+    if(label==="Atomic mass") return q.type==="reverse"?`Mass = protons + neutrons. Add ${e.z} + ${neutrons(e)}.`:`The decimal at the bottom is ${fmtMass(e)}. Round it to a whole number: .5 or more goes up, less than .5 goes down.`;
+    if(label==="Protons") return q.type==="electrons"?"Protons = electrons in a normal atom.":"Protons always equal the atomic number.";
+    if(label==="Neutrons") return `Round the atomic mass (${fmtMass(e)}) first, then subtract the atomic number (${e.z}).`;
+    if(label==="Electrons") return `Electrons = protons in a normal atom, so it's the same as ${p}.`;
+    return "";
   }
   function check(){
     if(checked){ i++; if(i>=qs.length) return end(); return render(); }
