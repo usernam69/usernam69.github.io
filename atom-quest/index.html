@@ -343,7 +343,7 @@ function qFromKey(k){ const [kind,v]=k.split(":"); const n=+v;
 const GAMES = [
   {id:"paint", icon:"🎨", name:"Paint the Table", desc:"Find every metalloid, then every nonmetal, on a blank periodic table.", tag:"Unit 3 L1", start:()=>Paint.start()},
   {id:"sort", icon:"⚡", name:"Sort Storm", desc:"Sort elements into metal, nonmetal or metalloid in 60 seconds, then try to beat your best.", tag:"Unit 3 L1", start:()=>Sort.start()},
-  {id:"particle", icon:"🔬", name:"Particle Lab", desc:"Proton, neutron or electron? Some have two answers.", tag:"Unit 4 L1", start:()=>Part.start()},
+  {id:"particle", icon:"🔬", name:"Particle Lab", desc:"Match each fact to proton, neutron or electron. Some facts have two answers.", tag:"Unit 4 L1", start:()=>Part.start()},
   {id:"crunch", icon:"🧮", name:"Number Crunch", desc:"Count protons, neutrons and electrons using the periodic table.", tag:"Unit 4 L2", start:()=>Crunch.start()},
   {id:"atom", icon:"🏗️", name:"Atom Architect", desc:"Put electrons into the energy levels and check them against the seat rules.", tag:"Unit 4 L3", start:()=>Atom.start()},
   {id:"boss", icon:"👾", name:"Final Boss", desc:"Questions from every unit, mixed together. You get 5 hearts to take the boss down.", tag:"All units", start:()=>Boss.start()},
@@ -353,7 +353,7 @@ const GAMES = [
 function nextUp(){
   if(Miss.count()>=3) return {id:"fix",icon:"🎯",name:"Fix My Mistakes",why:`You have ${Miss.count()} misses saved up. Clear those before starting anything new.`,start:()=>Fix.start()};
   const order=["paint","sort","particle","crunch","atom","boss"];
-  for(const id of order){ if(stars(id)<2){ const G=GAMES.find(g=>g.id===id); return {...G, why:stars(id)?"Get 2 stars here to move to the next stop.":"Next stop on your path."}; } }
+  for(const id of order){ if(stars(id)<2){ const G=GAMES.find(g=>g.id===id); return {...G, why:stars(id)?"Get 2 stars here to move to the next stop.":"This is the next game on your path."}; } }
   for(const id of order){ if(stars(id)<3){ const G=GAMES.find(g=>g.id===id); return {...G, why:"Everything is at 2 stars. Go for a perfect 3."}; } }
   const G=GAMES.find(g=>g.id==="boss"); return {...G, why:"Every game is at 3 stars, so you're ready. Want one more boss fight?"};
 }
@@ -364,7 +364,7 @@ function renderMenu(){
   let tot=0;
   const nm=Miss.count();
   if(nm){ const b=document.createElement("button"); b.className="card"; b.style.cssText="border-color:var(--bad);background:linear-gradient(135deg,#3a1424,#161d33)";
-    b.innerHTML=`<div style="font-size:30px">🎯</div><h3>Fix My Mistakes</h3><p><b style="color:var(--text)">${nm}</b> thing${nm>1?"s":""} you missed. Clear them before the quiz.</p><div style="margin-top:8px"><span class="tag">Smart review</span></div>`;
+    b.innerHTML=`<div style="font-size:30px">🎯</div><h3>Fix My Mistakes</h3><p><b style="color:var(--text)">${nm}</b> thing${nm>1?"s":""} you missed. Clear them before the quiz.</p><div style="margin-top:8px"><span class="tag">Review</span></div>`;
     b.onclick=()=>{ beep("tap"); Fix.start(); }; g.appendChild(b); }
   for(const G of GAMES){
     const s=G.noStars?0:stars(G.id); tot+=s;
@@ -531,7 +531,7 @@ const Part = (()=>{
   function end(){
     const n=order.length, s= score===n?3: score>=n-2?2: score>=n/2?1:0; setStars("particle",s);
     const st=$("#partStage");
-    st.innerHTML=resultsHTML("Particle facts",score,n,s, missed.length?`<ul class="misslist">${missed.map(m=>`<li>${m}</li>`).join("")}</ul>`:"<p>Perfect score on particles.</p>");
+    st.innerHTML=resultsHTML("Particle facts correct",score,n,s, missed.length?`<ul class="misslist">${missed.map(m=>`<li>${m}</li>`).join("")}</ul>`:"<p>Perfect score on particles.</p>");
     wireResults(st,start); if(s===3){beep("win");confetti();}
   }
   return {start};
@@ -601,7 +601,7 @@ const Crunch = (()=>{
   }
   function end(){
     const s=score>=10?3:score>=8?2:score>=5?1:0; setStars("crunch",s);
-    const st=$("#crStage"); st.innerHTML=resultsHTML("Atoms cracked",score,qs.length,s,missed.length?`<p>Redo these: <b>${missed.join(", ")}</b></p>`:"<p>Perfect math.</p>");
+    const st=$("#crStage"); st.innerHTML=resultsHTML("Atoms solved",score,qs.length,s,missed.length?`<p>Redo these: <b>${missed.join(", ")}</b></p>`:"<p>Perfect math.</p>");
     wireResults(st,start); if(s===3){beep("win");confetti();}
   }
   return {start};
@@ -815,7 +815,7 @@ const Print = (()=>{
     const key=`<div class="keypage"><h1>Answer Key</h1>
       <p><b>1.</b> ${mm.map(z=>`${byZ(z).n}: ${CATNAME[cat(z)]}`).join(" · ")}</p>
       <p><b>2.</b></p><table><tr><th></th><th>Atomic #</th><th>Mass</th><th>p</th><th>n</th><th>e</th></tr>${tb.map(z=>{const e=byZ(z);return `<tr><th>${e.n}</th><td>${e.z}</td><td>${roundMass(e)}</td><td>${e.z}</td><td>${neutrons(e)}</td><td>${e.z}</td></tr>`;}).join("")}</table>
-      <p><b>3.</b> ${at.map(z=>`${byZ(z).n}: ${shells(z).join(", ")} (spread out before pairing)`).join(" · ")}</p>
+      <p><b>3.</b> ${at.map(z=>`${byZ(z).n}: ${shells(z).join(", ")}`).join(" · ")}. Spread electrons out around each level before pairing them.</p>
       <p><b>4.</b> ${fb.map((x,i)=>`(${i+1}) ${x[1]}`).join(" · ")}</p></div>`;
     $("#printSheet").innerHTML=`<div class="sheet">${head}${q1}${q2}${q3}${q4}${key}</div>`;
   }
