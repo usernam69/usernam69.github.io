@@ -37,6 +37,15 @@ button.card:hover{transform:translateY(-2px);border-color:var(--accent)}
 .bar h2{margin:0;font-size:22px}
 .hud{display:flex;gap:10px;flex-wrap:wrap}
 .pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700}
+.mkq{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.mkq:first-of-type{border-top:0}
+.mkq .lab{min-width:150px;font-weight:700}
+.mk{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;min-width:92px}
+input.mk{width:84px}
+.mk.right{border-color:#2fd39a;background:#12372f}.mk.wrong{border-color:#ff5d73;background:#3a1a26}
+.mkcol{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.mkh{margin:22px 0 4px;font-size:17px}.mkh small{color:var(--muted);font-weight:500;font-size:13px}
+.mkscore{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;min-height:280px}
 .center{text-align:center}
 .big{font-size:44px;font-weight:900;line-height:1.1}
@@ -199,6 +208,12 @@ svg.atom{width:min(420px,92vw);height:auto;touch-action:manipulation}
   <section class="screen" id="s-valence">
     <div class="bar"><h2>Outer Shell</h2><div class="hud"><span class="pill"><span id="vaNum">1</span> / 12</span><span class="pill">Correct <span id="vaScore">0</span></span></div></div>
     <div class="stage" id="vaStage"></div>
+  </section>
+
+  <!-- MOCK QUIZ -->
+  <section class="screen" id="s-mock">
+    <div class="bar"><h2>Mock Quiz</h2><div class="hud"><span class="pill">33 points</span></div></div>
+    <div class="stage" id="mkStage"></div>
   </section>
 
   <!-- BOSS -->
@@ -394,6 +409,7 @@ const GAMES = [
   {id:"atom", name:"Atom Architect", desc:"Put electrons into the energy levels and check them against the seat rules.", tag:"Unit 4 L3", start:()=>Atom.start()},
   {id:"valence", name:"Outer Shell", desc:"Valence electrons are the ones in the outermost level. Count them, spot them, and match elements that share a number.", tag:"Unit 4 L3", start:()=>Valence.start()},
   {id:"boss", name:"Final Boss", desc:"Questions from every unit, mixed together. You get 5 hearts to take the boss down.", tag:"All units", start:()=>Boss.start()},
+  {id:"mock", name:"Mock Quiz", desc:"A full practice quiz laid out like your review sheet. No hints. It is graded when you hit Submit.", tag:"Practice test", start:()=>Mock.start(), noStars:true},
   {id:"print", name:"Print a Fresh Sheet", desc:"A new paper practice page every time, with the answer key on page 2.", tag:"Paper", start:()=>Print.show(), noStars:true},
   {id:"key", name:"Practice Sheet Key", desc:"Do the sheet on paper first, then tap to check each answer.", tag:"Answer key", start:()=>Key.show(), noStars:true},
 ];
@@ -413,6 +429,7 @@ function gameIcon(id){
     crunch:`<g ${s}><path d="M9 4 7 20M17 4 15 20M4 9h17M3 15h17"/></g>`,
     atom:`<g ${s}><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/></g><circle cx="12" cy="12" r="1.8" fill="#ff5d73"/><circle cx="21" cy="12" r="2" fill="#5ec8ff"/><circle cx="8" cy="8.5" r="1.6" fill="#5ec8ff"/>`,
     valence:`<g ${s}><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="9"/></g><circle cx="12" cy="12" r="1.6" fill="#ff5d73"/><circle cx="21" cy="12" r="2.2" fill="#f6b73c"/><circle cx="3" cy="12" r="2.2" fill="#f6b73c"/><circle cx="12" cy="3" r="2.2" fill="#f6b73c"/>`,
+    mock:`<g ${s}><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l1.5 1.5L12 8M8 16l1.5 1.5L12 15M14 9.5h3M14 16.5h3"/></g>`,
     print:`<g ${s}><path d="M6 3h8l4 4v14H6Z"/><path d="M9 12h6M9 16h6"/></g>`,
     key:`<g ${s}><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12H21M18 12v4M21 12v3"/></g>`
   };
@@ -839,6 +856,75 @@ const Valence = (()=>{
     const st=$("#vaStage");
     st.innerHTML=resultsHTML("Valence questions correct",score,n,s, missed.length?`<ul class="misslist">${missed.map(m=>`<li>${m}</li>`).join("")}</ul>`:"<p>Perfect. Every outer ring counted right.</p>");
     wireResults(st,start); if(s===3){beep("win");confetti();}
+  }
+  return {start};
+})();
+
+/* ================= MOCK QUIZ ================= */
+// Four sections that follow the review sheet. This is a best guess at the real quiz, not the teacher's quiz.
+const Mock = (()=>{
+  const CLS=[32,52,23,56,36], TBL=[28,37,54,76,24], ATM=[9,19,4,13];
+  const OTHER_CLS=[1,5,14,33,51,6,8,15,16,34,53,10,18,3,11,12,19,20,26,29,30,47,56,79,80,82,50];
+  const PART=[["Proton","Positive (+)","In the nucleus"],["Neutron","No charge (0)","In the nucleus"],["Electron","Negative (−)","Outside the nucleus, in energy levels"]];
+  const CHG=["Positive (+)","No charge (0)","Negative (−)"], LOC=["In the nucleus","Outside the nucleus, in energy levels"];
+  let cls,tbl,atm,graded;
+  const sel=(opts,a)=>`<select class="mk" data-a="${a}"><option value="">Choose</option>${opts.map(o=>`<option>${o}</option>`).join("")}</select>`;
+  const num=a=>`<input class="mk" inputmode="numeric" autocomplete="off" data-a="${a}">`;
+  function start(){
+    show("mock"); graded=false;
+    cls=shuffle([...shuffle(CLS).slice(0,5),pick(OTHER_CLS.filter(z=>cat(z)!=="unk"))]);
+    tbl=[...shuffle(TBL).slice(0,2),pick(EL.filter(e=>massOK(e)&&e.z<=54&&!TBL.includes(e.z)).map(e=>e.z))];
+    atm=[...shuffle(ATM).slice(0,2),pick([3,6,7,8,10,11,12,14,15,16,17,18,20])];
+    render();
+  }
+  function render(){
+    const sec1=cls.map((z,k)=>`<div class="mkq"><span class="lab">${k+1}. ${byZ(z).n} (${byZ(z).s})</span>${sel(["Metal","Nonmetal","Metalloid"],CATNAME[cat(z)])}</div>`).join("");
+    const sec2=PART.map(([n,c,l],k)=>`<div class="mkq" data-grp="part"><span class="lab">${n}</span><span class="mkcol">Charge${sel(CHG,c)}</span><span class="mkcol">Location${sel(LOC,l)}</span></div>`).join("");
+    const sec3=tbl.map(z=>{ const e=byZ(z); return `<div class="mkq" data-grp="tbl" data-z="${z}"><span class="lab">${e.n} (${e.s})<br><span class="sub">mass on the table: ${fmtMass(e)}</span></span>
+      <span class="mkcol">Atomic #${num(e.z)}</span><span class="mkcol">Atomic mass (rounded)${num(roundMass(e))}</span><span class="mkcol">Protons${num(e.z)}</span><span class="mkcol">Neutrons${num(neutrons(e))}</span><span class="mkcol">Electrons${num(e.z)}</span></div>`; }).join("");
+    const sec4=atm.map(z=>{ const e=byZ(z), sh=shells(z); return `<div class="mkq" data-grp="atm" data-z="${z}"><span class="lab">${e.n} (${e.s})<br><span class="sub">${z} electrons</span></span>`+
+      [1,2,3,4].map(L=>`<span class="mkcol">Level ${L}${num(sh[L-1]||0)}</span>`).join("")+`</div>`; }).join("");
+    $("#mkStage").innerHTML=`<div id="mkTop"><p class="sub">This is my best guess at the quiz, built from your review sheet. Real quizzes can differ, so use it as practice. Fill everything in, then submit. Nothing is marked until you do.</p></div>
+      <h3 class="mkh">1. Metal, nonmetal or metalloid <small>6 points</small></h3>${sec1}
+      <h3 class="mkh">2. Parts of an atom <small>6 points</small></h3>${sec2}
+      <h3 class="mkh">3. Fill in the table <small>15 points. Round the mass to a whole number.</small></h3>${sec3}
+      <h3 class="mkh">4. Fill the energy levels <small>6 points. Write how many electrons go in each level, 0 if none.</small></h3>${sec4}
+      <div class="choices" style="margin-top:18px"><button class="go" id="mkSubmit">Submit</button><button class="go alt" id="mkMenu">Menu</button></div>`;
+    $("#mkSubmit").onclick=submit; $("#mkMenu").onclick=home;
+    $("#mkStage").querySelectorAll("input.mk").forEach(inp=>inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ const all=[...$("#mkStage").querySelectorAll("input.mk")]; const j=all.indexOf(inp); if(all[j+1]) all[j+1].focus(); } }));
+  }
+  function mark(el){ const a=el.dataset.a; const v=el.value.trim(); const ok = el.tagName==="SELECT" ? v===a : (v!==""&&parseInt(v,10)===+a);
+    el.classList.add(ok?"right":"wrong");
+    if(!ok){ if(el.tagName==="SELECT"){ el.insertAdjacentHTML("afterend",`<div class="sub no" style="font-size:12px">${a}</div>`); } else { el.value=(v||"blank")+" ("+a+")"; el.style.width="150px"; } }
+    el.disabled=true; return ok; }
+  function submit(){
+    if(graded) return;
+    const st=$("#mkStage"); const rows=[...st.querySelectorAll(".mkq")];
+    const sc={c:0,p:0,t:0,a:0}, wrongZ={sort:[],crunch:[],atom:[]};
+    rows.forEach((row,idx)=>{
+      const grp=row.dataset.grp, z=+row.dataset.z;
+      const fields=[...row.querySelectorAll(".mk")];
+      if(grp==="atm"){
+        const vals=fields.map(f=>f.value.trim()===""?0:parseInt(f.value,10)||0);
+        const allOk=fields.every((f,k)=>vals[k]===+f.dataset.a), sumOk=vals.reduce((a,b)=>a+b,0)===z;
+        fields.forEach(f=>{ const g=(f.value.trim()===""?0:parseInt(f.value,10))===+f.dataset.a; f.classList.add(g?"right":"wrong"); if(!g) f.value=(f.value.trim()||"0")+" ("+f.dataset.a+")"; f.style.width=g?"":"110px"; f.disabled=true; });
+        const pts=allOk?2:sumOk?1:0; sc.a+=pts; if(pts<2) wrongZ.atom.push(z);
+      } else {
+        let allRight=true; fields.forEach(f=>{ const ok=mark(f); if(ok){ if(!grp) sc.c++; else if(grp==="part") sc.p++; else sc.t++; } else allRight=false; });
+        if(!allRight){ if(!grp){ const zz=cls[rows.indexOf(row)]; wrongZ.sort.push(zz); } else if(grp==="tbl") wrongZ.crunch.push(z); }
+      }
+    });
+    const tot=sc.c+sc.p+sc.t+sc.a, pct=Math.round(tot/33*100);
+    wrongZ.sort.forEach(z=>Miss.add("sort:"+z)); wrongZ.crunch.forEach(z=>Miss.add("crunch:"+z)); wrongZ.atom.forEach(z=>Miss.add("atom:"+z));
+    cls.forEach(z=>{ if(!wrongZ.sort.includes(z)) Miss.clear("sort:"+z); });
+    tbl.forEach(z=>{ if(!wrongZ.crunch.includes(z)) Miss.clear("crunch:"+z); });
+    atm.forEach(z=>{ if(!wrongZ.atom.includes(z)) Miss.clear("atom:"+z); });
+    graded=true; beep(pct>=90?"win":pct>=70?"good":"bad"); if(pct>=90) confetti();
+    const msg = pct>=90?"Quiz ready.": pct>=70?"Close. Look at the red boxes, then try a new one.": "Not yet. Use Fix My Mistakes, then try a new mock quiz.";
+    $("#mkTop").innerHTML=`<div class="mkscore"><div class="big" style="font-size:34px;font-weight:900">${tot} / 33 <span class="sub">(${pct}%)</span></div>
+      <div class="sub">Classifying ${sc.c}/6 · Parts of an atom ${sc.p}/6 · Table ${sc.t}/15 · Energy levels ${sc.a}/6</div><p style="margin:8px 0 0">${msg} Red boxes show the right answer in brackets. Missed items were saved to Fix My Mistakes.</p></div>`;
+    $("#mkStage").querySelector("#mkSubmit").outerHTML=`<button class="go" id="mkAgain">New mock quiz</button>`;
+    $("#mkAgain").onclick=start; window.scrollTo(0,0);
   }
   return {start};
 })();
