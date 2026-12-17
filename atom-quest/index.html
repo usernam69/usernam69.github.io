@@ -26,9 +26,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;position:relative;transition:transform .12s,border-color .12s}
 button.card:hover{transform:translateY(-2px);border-color:var(--accent)}
-.card h3{margin:6px 0 4px;font-size:18px}
+.card h3{margin:2px 0 4px;font-size:18px}
 .card p{margin:0;color:var(--muted);font-size:14px}
-.card .stars{position:absolute;top:12px;right:14px;font-size:15px;letter-spacing:1px}
+.card .stars{margin-bottom:6px}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--muted)}
 .screen{display:none}
 .screen.on{display:block;animation:fade .25s}
@@ -111,14 +111,14 @@ svg.atom{width:min(420px,92vw);height:auto;touch-action:manipulation}
 .misslist{margin:12px auto 0;max-width:520px;text-align:left;font-size:15px}
 .misslist li{margin:4px 0}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
-.nextup{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#3b2a86,#1c3a7a);border:1px solid #6b5bd6;border-radius:18px;padding:16px 18px;margin-bottom:14px;flex-wrap:wrap}
-.nextup .ic{font-size:44px}
+.nextup{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--accent);border-radius:18px;padding:16px 18px;margin-bottom:14px;flex-wrap:wrap}
+.nextup .ic{font-size:30px}
 .nextup .tx{flex:1;min-width:200px}
 .nextup .tx b{font-size:20px}
 .path{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.path span{font-size:12px;padding:3px 9px;border-radius:99px;background:#0006;color:#cfd6f3}
+.path span{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--panel2);color:var(--muted)}
 .path span.done{background:var(--good);color:#06281c;font-weight:800}
-.path span.now{background:#fff;color:#1c1450;font-weight:800}
+.path span.now{background:var(--accent);color:#120b2b;font-weight:800}
 .challenge{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,#5a1f3d,#2a1f6b);border:1px solid #ff7aa8;border-radius:18px;padding:16px 18px;margin-bottom:14px}
 .challenge .tx{flex:1;min-width:220px}.challenge b.big2{font-size:20px}
 .share{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-width:520px;margin:16px auto 0;text-align:left}
@@ -149,8 +149,8 @@ svg.atom{width:min(420px,92vw);height:auto;touch-action:manipulation}
       <div>Atom Quest<div class="sub">7th grade science quiz review</div></div>
     </div>
     <div style="display:flex;gap:8px">
-      <button class="iconbtn" id="muteBtn" title="Sound on/off">🔊</button>
-      <button class="iconbtn" id="homeBtn" title="Back to menu">🏠</button>
+      <button class="iconbtn" id="muteBtn" title="Sound on/off">Sound on</button>
+      <button class="iconbtn" id="homeBtn" title="Back to menu">Menu</button>
     </div>
   </header>
 
@@ -174,7 +174,7 @@ svg.atom{width:min(420px,92vw);height:auto;touch-action:manipulation}
 
   <!-- SORT STORM -->
   <section class="screen" id="s-sort">
-    <div class="bar"><h2>Sort Storm</h2><div class="hud"><span class="pill">Score <span id="sortScore">0</span></span><span class="pill">Streak <span id="sortStreak">0</span>🔥</span></div></div>
+    <div class="bar"><h2>Sort Storm</h2><div class="hud"><span class="pill">Score <span id="sortScore">0</span></span><span class="pill">Streak <span id="sortStreak">0</span></span></div></div>
     <div class="stage" id="sortStage"></div>
   </section>
 
@@ -267,6 +267,13 @@ function pos(z){ // [row, col] 1-based
   if(z<=56) return [6,z-54]; if(z<=71) return [8,z-54]; return [6,z-68];
 }
 
+/* ================= DRAWN SHAPES ================= */
+const STAR_PTS="10,1.5 12.6,7.2 18.8,7.7 14,11.8 15.5,17.9 10,14.6 4.5,17.9 6,11.8 1.2,7.7 7.4,7.2";
+function starSVG(on,size=18){ return `<svg width="${size}" height="${size}" viewBox="0 0 20 20" style="vertical-align:-3px"><polygon points="${STAR_PTS}" fill="${on?"#f6b73c":"none"}" stroke="${on?"#f6b73c":"#6b77a8"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`; }
+function starsSVG(n,size){ let h=""; for(let i=0;i<3;i++) h+=starSVG(i<n,size); return `<span style="display:inline-flex;gap:3px">${h}</span>`; }
+function heartSVG(on){ return `<svg width="20" height="20" viewBox="0 0 20 20" style="vertical-align:-4px"><path d="M10 17.5 2.8 10.6A4.3 4.3 0 0 1 10 5.2a4.3 4.3 0 0 1 7.2 5.4Z" fill="${on?"#ff5d73":"none"}" stroke="${on?"#ff5d73":"#6b77a8"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`; }
+function bossSVG(size=78){ return `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><g fill="none" stroke="#a78bfa" stroke-width="2.5"><ellipse cx="40" cy="40" rx="36" ry="13"/><ellipse cx="40" cy="40" rx="36" ry="13" transform="rotate(60 40 40)"/><ellipse cx="40" cy="40" rx="36" ry="13" transform="rotate(120 40 40)"/></g><circle cx="40" cy="40" r="17" fill="#ff5d73"/><path d="M30 34l6 3M50 34l-6 3" stroke="#2b0710" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="40" r="2.6" fill="#2b0710"/><circle cx="46" cy="40" r="2.6" fill="#2b0710"/><path d="M33 48q7-5 14 0" fill="none" stroke="#2b0710" stroke-width="2.4" stroke-linecap="round"/></svg>`; }
+
 /* ================= UTIL ================= */
 const $ = s => document.querySelector(s);
 const rnd = n => Math.floor(Math.random()*n);
@@ -322,7 +329,7 @@ let CHALLENGE=readChallenge(), chDismissed=false;
 function renderChallenge(){
   const box=$("#chBanner");
   if(!CHALLENGE||chDismissed){ box.innerHTML=""; return; }
-  box.innerHTML=`<div class="challenge"><div style="font-size:40px">⚔️</div><div class="tx"><span class="sub" style="color:#ffd3e2">You've been challenged</span><br><b class="big2"></b><div class="sub" style="color:#f3e6ff">You'll get the same elements in the same order, with the same 60 seconds.</div></div>
+  box.innerHTML=`<div class="challenge"><div class="tx"><span class="sub" style="color:#ffd3e2">You've been challenged</span><br><b class="big2"></b><div class="sub" style="color:#f3e6ff">You'll get the same elements in the same order, with the same 60 seconds.</div></div>
     <button class="go" id="chGo">Take the challenge</button><button class="go alt" id="chNo">Not now</button></div>`;
   box.querySelector("b.big2").textContent=`${CHALLENGE.nick} scored ${CHALLENGE.score} in Sort Storm. Can you beat it?`;
   $("#chGo").onclick=()=>{ beep("tap"); Sort.start(CHALLENGE); };
@@ -368,43 +375,43 @@ function qFromKey(k){ const [kind,v]=k.split(":"); const n=+v;
 
 /* ================= MENU / NAV ================= */
 const GAMES = [
-  {id:"paint", icon:"🎨", name:"Paint the Table", desc:"Find every metalloid, then every nonmetal, on a blank periodic table.", tag:"Unit 3 L1", start:()=>Paint.start()},
-  {id:"sort", icon:"⚡", name:"Sort Storm", desc:"Sort elements into metal, nonmetal or metalloid in 60 seconds, then try to beat your best.", tag:"Unit 3 L1", start:()=>Sort.start()},
-  {id:"particle", icon:"🔬", name:"Particle Lab", desc:"Match each fact to proton, neutron or electron. Some facts have two answers.", tag:"Unit 4 L1", start:()=>Part.start()},
-  {id:"crunch", icon:"🧮", name:"Number Crunch", desc:"Count protons, neutrons and electrons using the periodic table.", tag:"Unit 4 L2", start:()=>Crunch.start()},
-  {id:"atom", icon:"🏗️", name:"Atom Architect", desc:"Put electrons into the energy levels and check them against the seat rules.", tag:"Unit 4 L3", start:()=>Atom.start()},
-  {id:"boss", icon:"👾", name:"Final Boss", desc:"Questions from every unit, mixed together. You get 5 hearts to take the boss down.", tag:"All units", start:()=>Boss.start()},
-  {id:"print", icon:"🖨️", name:"Print a Fresh Sheet", desc:"A new paper practice page every time, with the answer key on page 2.", tag:"Paper", start:()=>Print.show(), noStars:true},
-  {id:"key", icon:"📝", name:"Practice Sheet Key", desc:"Do the sheet on paper first, then tap to check each answer.", tag:"Answer key", start:()=>Key.show(), noStars:true},
+  {id:"paint", name:"Paint the Table", desc:"Find every metalloid, then every nonmetal, on a blank periodic table.", tag:"Unit 3 L1", start:()=>Paint.start()},
+  {id:"sort", name:"Sort Storm", desc:"Sort elements into metal, nonmetal or metalloid in 60 seconds, then try to beat your best.", tag:"Unit 3 L1", start:()=>Sort.start()},
+  {id:"particle", name:"Particle Lab", desc:"Match each fact to proton, neutron or electron. Some facts have two answers.", tag:"Unit 4 L1", start:()=>Part.start()},
+  {id:"crunch", name:"Number Crunch", desc:"Count protons, neutrons and electrons using the periodic table.", tag:"Unit 4 L2", start:()=>Crunch.start()},
+  {id:"atom", name:"Atom Architect", desc:"Put electrons into the energy levels and check them against the seat rules.", tag:"Unit 4 L3", start:()=>Atom.start()},
+  {id:"boss", name:"Final Boss", desc:"Questions from every unit, mixed together. You get 5 hearts to take the boss down.", tag:"All units", start:()=>Boss.start()},
+  {id:"print", name:"Print a Fresh Sheet", desc:"A new paper practice page every time, with the answer key on page 2.", tag:"Paper", start:()=>Print.show(), noStars:true},
+  {id:"key", name:"Practice Sheet Key", desc:"Do the sheet on paper first, then tap to check each answer.", tag:"Answer key", start:()=>Key.show(), noStars:true},
 ];
 function nextUp(){
-  if(Miss.count()>=3) return {id:"fix",icon:"🎯",name:"Fix My Mistakes",why:`You have ${Miss.count()} misses saved up. Clear those before starting anything new.`,start:()=>Fix.start()};
+  if(Miss.count()>=3) return {id:"fix",name:"Fix My Mistakes",why:`You have ${Miss.count()} missed questions saved. Clear them before you start another game.`,start:()=>Fix.start()};
   const order=["paint","sort","particle","crunch","atom","boss"];
   for(const id of order){ if(stars(id)<2){ const G=GAMES.find(g=>g.id===id); return {...G, why:stars(id)?"Get 2 stars here to move to the next stop.":"This is the next game on your path."}; } }
   for(const id of order){ if(stars(id)<3){ const G=GAMES.find(g=>g.id===id); return {...G, why:"Everything is at 2 stars. Go for a perfect 3."}; } }
   const G=GAMES.find(g=>g.id==="boss"); return {...G, why:"Every game is at 3 stars, so you're ready. Want one more boss fight?"};
 }
 function stars(id){ return store.get("stars."+id,0); }
-function setStars(id,n){ if(n>stars(id)){ store.set("stars."+id,n); toast("New best: "+"⭐".repeat(n)); } }
+function setStars(id,n){ if(n>stars(id)){ store.set("stars."+id,n); toast(`New best: ${n} star${n>1?"s":""}`); } }
 function renderMenu(){
   const g=$("#menuGrid"); g.innerHTML="";
   let tot=0;
   const nm=Miss.count();
-  if(nm){ const b=document.createElement("button"); b.className="card"; b.style.cssText="border-color:var(--bad);background:linear-gradient(135deg,#3a1424,#161d33)";
-    b.innerHTML=`<div style="font-size:30px">🎯</div><h3>Fix My Mistakes</h3><p><b style="color:var(--text)">${nm}</b> thing${nm>1?"s":""} you missed. Clear them before the quiz.</p><div style="margin-top:8px"><span class="tag">Review</span></div>`;
+  if(nm){ const b=document.createElement("button"); b.className="card";
+    b.innerHTML=`<h3>Fix My Mistakes</h3><p>${nm} question${nm>1?"s":""} you missed in the other games. Each one comes back until you get it right twice in a row.</p><div style="margin-top:8px"><span class="tag">Review</span></div>`;
     b.onclick=()=>{ beep("tap"); Fix.start(); }; g.appendChild(b); }
   for(const G of GAMES){
     const s=G.noStars?0:stars(G.id); tot+=s;
     const b=document.createElement("button"); b.className="card";
-    b.innerHTML=`<div style="font-size:30px">${G.icon}</div>${G.noStars?"":`<div class="stars">${"⭐".repeat(s)}${"☆".repeat(3-s)}</div>`}<h3>${G.name}</h3><p>${G.desc}</p><div style="margin-top:8px"><span class="tag">${G.tag}</span></div>`;
+    b.innerHTML=`${G.noStars?"":`<div class="stars">${starsSVG(s,16)}</div>`}<h3>${G.name}</h3><p>${G.desc}</p><div style="margin-top:8px"><span class="tag">${G.tag}</span></div>`;
     b.onclick=()=>{ beep("tap"); G.start(); };
     g.appendChild(b);
   }
   $("#starTotal").textContent=tot;
   renderChallenge();
   const nx=nextUp(), order=["paint","sort","particle","crunch","atom","boss"];
-  $("#nextUp").innerHTML=`<div class="nextup"><div class="ic">${nx.icon}</div><div class="tx"><span class="sub" style="color:#cfd6f3">Play next</span><br><b>${nx.name}</b><div class="sub" style="color:#dfe3ff">${nx.why}</div>
-    <div class="path">${order.map(id=>{const G=GAMES.find(g=>g.id===id);return `<span class="${stars(id)>=2?"done":id===nx.id?"now":""}">${stars(id)>=2?"✓ ":""}${G.name}</span>`;}).join("")}</div></div><button class="go" id="nextBtn" style="font-size:20px;padding:14px 26px">▶ Go</button></div>`;
+  $("#nextUp").innerHTML=`<div class="nextup"><div class="tx"><span class="sub">Play next</span><br><b>${nx.name}</b><div class="sub">${nx.why}</div>
+    <div class="path">${order.map(id=>{const G=GAMES.find(g=>g.id===id);return `<span class="${stars(id)>=2?"done":id===nx.id?"now":""}">${G.name}</span>`;}).join("")}</div></div><button class="go" id="nextBtn">Go</button></div>`;
   $("#nextBtn").onclick=()=>{ beep("tap"); nx.start(); };
   const quiz=new Date(2026,11,22), now=new Date(); now.setHours(0,0,0,0);
   const d=Math.round((quiz-now)/864e5);
@@ -413,12 +420,12 @@ function renderMenu(){
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id)); window.scrollTo(0,0); }
 function home(){ Sort.stop(); show("menu"); renderMenu(); }
 $("#homeBtn").onclick=home;
-$("#muteBtn").textContent=muted?"🔇":"🔊";
-$("#muteBtn").onclick=()=>{ muted=!muted; store.set("muted",muted); $("#muteBtn").textContent=muted?"🔇":"🔊"; };
+$("#muteBtn").textContent=muted?"Sound off":"Sound on";
+$("#muteBtn").onclick=()=>{ muted=!muted; store.set("muted",muted); $("#muteBtn").textContent=muted?"Sound off":"Sound on"; };
 function resultsHTML(title,score,of,starsN,extra=""){
-  return `<div class="results"><div style="font-size:42px">${"⭐".repeat(starsN)}${"☆".repeat(3-starsN)}</div><div class="big">${score} / ${of}</div><div class="sub">${title}</div>${extra}<div class="choices"><button class="go" data-act="next">Next up ▶</button><button class="go alt" data-act="again">Play again</button><button class="go alt" data-act="menu">Menu</button></div></div>`;
+  return `<div class="results"><div>${starsSVG(starsN,40)}</div><div class="big">${score} / ${of}</div><div class="sub">${title}</div>${extra}<div class="choices"><button class="go" data-act="next">Next up</button><button class="go alt" data-act="again">Play again</button><button class="go alt" data-act="menu">Menu</button></div></div>`;
 }
-function wireResults(stage,again){ stage.querySelector('[data-act=again]').onclick=again; stage.querySelector('[data-act=menu]').onclick=home; const n=stage.querySelector('[data-act=next]'); if(n){ const nx=nextUp(); n.textContent=`Next: ${nx.name} ▶`; n.onclick=()=>{ Sort.stop(); nx.start(); }; } }
+function wireResults(stage,again){ stage.querySelector('[data-act=again]').onclick=again; stage.querySelector('[data-act=menu]').onclick=home; const n=stage.querySelector('[data-act=next]'); if(n){ const nx=nextUp(); n.textContent=`Next: ${nx.name}`; n.onclick=()=>{ Sort.stop(); nx.start(); }; } }
 
 /* ================= SORT STORM ================= */
 const Sort = (()=>{
@@ -438,11 +445,11 @@ const Sort = (()=>{
     if(locked) return; locked=true; answered++;
     const truth=cat(cur.z);
     if(k===truth){ Miss.clear("sort:"+cur.z); score+=1+Math.min(streak,4); streak++; beep("good"); btn.classList.add("right");
-      $("#sortStage .feedback").innerHTML=`<span class="ok">✔ ${cur.n} is a ${truth}${streak>=3?` · ${streak} in a row!`:""}</span>`;
+      $("#sortStage .feedback").innerHTML=`<span class="ok">${cur.n} is a ${truth}${streak>=3?` · ${streak} in a row!`:""}</span>`;
       setTimeout(next,450);
     } else { streak=0; misses.add(cur.z); Miss.add("sort:"+cur.z); beep("bad"); btn.classList.add("wrong");
       $("#sortStage").querySelector(".choice."+truth).classList.add("right");
-      $("#sortStage .feedback").innerHTML=`<span class="no">✘ ${cur.n} is a ${truth}.</span><span class="why">${hint(cur.z)}</span>`;
+      $("#sortStage .feedback").innerHTML=`<span class="no">No, ${cur.n} is a ${truth}.</span><span class="why">${hint(cur.z)}</span>`;
       setTimeout(next,1500);
     }
     $("#sortScore").textContent=score; $("#sortStreak").textContent=streak;
@@ -518,11 +525,11 @@ const Paint = (()=>{
     if(revealed.has(z)) return;
     const e=byZ(z), k=cat(z);
     if(k===ROUNDS[r].k){ revealed.add(z); found++; beep("good"); c.className="c "+k; $("#pnFound").textContent=found;
-      $("#paintStage .feedback").innerHTML=`<span class="ok">✔ ${e.n}</span>`;
+      $("#paintStage .feedback").innerHTML=`<span class="ok">Yes, ${e.n}</span>`;
       if(found===targets().length) setTimeout(()=>{ if(r<ROUNDS.length-1){ r++; toast("Round 2!"); round(); } else end(); },600);
     } else { oops++; totalOops++; beep("bad"); $("#pnOops").textContent=totalOops;
       if(k!=="unk") Miss.add("sort:"+z);
-      $("#paintStage .feedback").innerHTML=`<span class="no">✘ ${e.n} is ${k==="unk"?"a borderline one (check your class chart)":"a "+k}</span>`;
+      $("#paintStage .feedback").innerHTML=`<span class="no">No, ${e.n} is ${k==="unk"?"a borderline one (check your class chart)":"a "+k}</span>`;
       c.style.outline="3px solid var(--bad)"; setTimeout(()=>c.style.outline="",700); }
   }
   function end(){
@@ -566,11 +573,11 @@ const Part = (()=>{
     const ok=given===want;
     $("#partStage").querySelectorAll(".pbtn").forEach(b=>{ const k=b.dataset.k; b.classList.remove("sel");
       if(sel.has(k)) b.classList.add(ans.includes(k)?"right":"wrong"); else if(ans.includes(k)) b.classList.add("missed"); });
-    const names=[...ans].map(k=>INFO[k][0]+"s").join(" and ");
-    if(ok){ score++; beep("good"); Miss.clear("part:"+order[i][2]); } else { beep("bad"); Miss.add("part:"+order[i][2]); missed.push(order[i][0]+" → "+names); }
+    const names=[...ans].map((k,j)=>j?INFO[k][0].toLowerCase()+"s":INFO[k][0]+"s").join(" and ");
+    if(ok){ score++; beep("good"); Miss.clear("part:"+order[i][2]); } else { beep("bad"); Miss.add("part:"+order[i][2]); missed.push(order[i][0]+": "+names); }
     $("#partScore").textContent=score;
-    $("#partStage .feedback").innerHTML = (ok?`<span class="ok">✔ ${names}</span>`:`<span class="no">✘ It's ${names}${ans.length===2?" (two answers!)":""}</span>`)+`<span class="why">${WHY[ans]}</span>`;
-    $("#partCheck").textContent = i+1>=order.length? "See results" : "Next →";
+    $("#partStage .feedback").innerHTML = (ok?`<span class="ok">Right: ${names}</span>`:`<span class="no">Not quite. It's ${names}${ans.length===2?" (two answers!)":""}</span>`)+`<span class="why">${WHY[ans]}</span>`;
+    $("#partCheck").textContent = i+1>=order.length? "See results" : "Next";
   }
   function end(){
     const n=order.length, s= score===n?3: score>=n-2?2: score>=n/2?1:0; setStars("particle",s);
@@ -613,7 +620,7 @@ const Crunch = (()=>{
       <div class="numrow">${fields.map((f,k)=>`<label>${f[0]}${f[0]==="Neutrons"?`<span class="fhint">rounded mass − atomic #</span>`:""}<input inputmode="numeric" data-k="${k}" autocomplete="off"></label>`).join("")}</div>
       <div class="choices"><button class="go" id="crCheck">Check</button><button class="go alt" id="crHelp">Help</button></div>
       <div class="crhelp" id="crHelpBox" hidden><b>How to work out each box</b><ul>${tips}</ul></div><div class="feedback"></div>
-      <div class="note">${PRACTICE.includes(e.z)?"📄 This one is from your review sheet.":"Tip: protons = electrons = atomic number."}</div></div>`;
+      <div class="note">${PRACTICE.includes(e.z)?"This one is from your review sheet.":"Tip: protons = electrons = atomic number."}</div></div>`;
     const inputs=$("#crStage").querySelectorAll("input"); inputs[0].focus();
     inputs.forEach((inp,k)=>inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ if(k<inputs.length-1 && !checked) inputs[k+1].focus(); else check(); } }));
     $("#crCheck").onclick=check;
@@ -633,15 +640,15 @@ const Crunch = (()=>{
     const q=qs[i], e=byZ(q.z); const inputs=[...$("#crStage").querySelectorAll("input")];
     if(inputs.some(x=>x.value.trim()==="")){ toast("Fill every box first"); return; }
     checked=true; let ok=true;
-    inputs.forEach((inp,k)=>{ const want=q.fields[k][1]; const good=parseInt(inp.value,10)===want; inp.classList.add(good?"right":"wrong"); if(!good){ ok=false; inp.value=inp.value+" → "+want; } inp.disabled=true; });
+    inputs.forEach((inp,k)=>{ const want=q.fields[k][1]; const good=parseInt(inp.value,10)===want; inp.classList.add(good?"right":"wrong"); if(!good){ ok=false; inp.value=inp.value+" (answer: "+want+")"; } inp.disabled=true; });
     let why;
     if(q.type==="electrons") why=`${e.z} electrons means ${e.z} protons, so it's <b>${e.n} (${e.s})</b>.`;
     else if(q.type==="reverse") why=`${e.z} protons makes it <b>${e.n}</b>. Mass = ${e.z} + ${neutrons(e)} = ${roundMass(e)}. Electrons = protons = ${e.z}.`;
     else why=`${fmtMass(e)} rounds to ${roundMass(e)}. Neutrons = ${roundMass(e)} − ${e.z} = ${neutrons(e)}.`;
     if(ok){ score++; beep("good"); Miss.clear("crunch:"+e.z); } else { beep("bad"); Miss.add("crunch:"+e.z); missed.push(e.n); }
     $("#crScore").textContent=score;
-    $("#crStage .feedback").innerHTML=(ok?`<span class="ok">✔ Nailed it</span>`:`<span class="no">✘ Not quite</span>`)+`<span class="why">${why}</span>`;
-    $("#crCheck").textContent=i+1>=qs.length?"See results":"Next →";
+    $("#crStage .feedback").innerHTML=(ok?`<span class="ok">Nailed it</span>`:`<span class="no">Not quite</span>`)+`<span class="why">${why}</span>`;
+    $("#crCheck").textContent=i+1>=qs.length?"See results":"Next";
   }
   function end(){
     const s=score>=10?3:score>=8?2:score>=5?1:0; setStars("crunch",s);
@@ -725,9 +732,9 @@ const Atom = (()=>{
     if(ok){ score++; beep("good"); Miss.clear("atom:"+z); } else { beep("bad"); Miss.add("atom:"+z); }
     $("#atScore").textContent=score;
     const sh=shells(z).join(", ");
-    $("#atStage .feedback").innerHTML=(ok?`<span class="ok">✔ Beautiful ${e.n} atom</span>`:`<span class="no">✘ Check the red rules</span>`)+`<span class="why">${e.n}: ${z} electrons → levels hold ${sh}. Nucleus: ${z}p, ${neutrons(e)}n.</span>`+(ok?"":`<button class="go alt" id="atShow" style="margin-top:8px">Show me the right drawing</button>`);
+    $("#atStage .feedback").innerHTML=(ok?`<span class="ok">Beautiful ${e.n} atom</span>`:`<span class="no">Check the red rules</span>`)+`<span class="why">${e.n}: ${z} electrons, so the levels hold ${sh}. Nucleus: ${z}p, ${neutrons(e)}n.</span>`+(ok?"":`<button class="go alt" id="atShow" style="margin-top:8px">Show me the right drawing</button>`);
     if(!ok) $("#atShow").onclick=()=>{ $("#atRules").querySelectorAll("li").forEach(li=>li.className=""); filled=answerSeats(z); $("#atP").value=z; $("#atN").value=neutrons(e); draw(); };
-    $("#atCheck").textContent=i+1>=list.length?"See results":"Next →";
+    $("#atCheck").textContent=i+1>=list.length?"See results":"Next";
   }
   function end(){
     const s=score>=6?3:score>=4?2:score>=2?1:0; setStars("atom",s);
@@ -781,11 +788,11 @@ const Boss = (()=>{
     }
   }
   function start(){ show("boss"); hp=max; hearts=5; asked=new Set(); next(); }
-  function heartsHTML(){ $("#hearts").textContent="❤️".repeat(hearts)+"🤍".repeat(5-hearts); }
+  function heartsHTML(){ $("#hearts").innerHTML=Array.from({length:5},(_,i)=>heartSVG(i<hearts)).join(" "); }
   function next(){
     let tries=0; do{ q=genQ(); tries++; } while(asked.has(q.q) && tries<30); asked.add(q.q);
     locked=false; heartsHTML();
-    $("#bossStage").innerHTML=`<div class="center"><div class="boss" id="bossFace">👾</div><div class="bossbar"><i style="width:${hp/max*100}%"></i></div>
+    $("#bossStage").innerHTML=`<div class="center"><div class="boss" id="bossFace">${bossSVG()}</div><div class="bossbar"><i style="width:${hp/max*100}%"></i></div>
       <div class="statement" style="font-size:20px">${q.q}</div><div class="mc">${q.opts.map(o=>`<button class="choice">${o}</button>`).join("")}</div><div class="feedback"></div></div>`;
     $("#bossStage").querySelectorAll(".mc .choice").forEach(b=>b.onclick=()=>answer(b));
   }
@@ -795,14 +802,14 @@ const Boss = (()=>{
     $("#bossStage").querySelectorAll(".mc .choice").forEach(x=>{ if(x.textContent===q.a) x.classList.add("right"); });
     if(q.key){ ok?Miss.clear(q.key):Miss.add(q.key); }
     if(ok){ hp--; beep("good"); const f=$("#bossFace"); f.classList.add("hit"); $("#bossStage .bossbar i").style.width=(hp/max*100)+"%";
-      $("#bossStage .feedback").innerHTML=`<span class="ok">💥 Direct hit!</span><span class="why">${q.why}</span>`; }
+      $("#bossStage .feedback").innerHTML=`<span class="ok">Direct hit!</span><span class="why">${q.why}</span>`; }
     else { hearts--; beep("bad"); b.classList.add("wrong"); heartsHTML();
       $("#bossStage .feedback").innerHTML=`<span class="no">Ouch. -1 heart</span><span class="why">${q.why}</span>`; }
     setTimeout(()=>{ if(hp<=0) return win(); if(hearts<=0) return lose(); next(); }, ok?900:2200);
   }
   function win(){ const s=hearts>=4?3:hearts>=2?2:1; setStars("boss",s); beep("win"); confetti();
-    const st=$("#bossStage"); st.innerHTML=`<div class="results"><div style="font-size:64px">🏆</div><div class="big">Boss defeated!</div><div style="font-size:36px">${"⭐".repeat(s)}${"☆".repeat(3-s)}</div><p class="sub">Hearts left: ${hearts}</p><div class="choices"><button class="go" data-act="again">Rematch</button><button class="go alt" data-act="menu">Menu</button></div></div>`; wireResults(st,start); }
-  function lose(){ const st=$("#bossStage"); st.innerHTML=`<div class="results"><div style="font-size:64px">👾</div><div class="big">So close</div><p class="sub">Boss had ${hp} HP left. New questions every round.</p><div class="choices"><button class="go" data-act="again">Rematch</button><button class="go alt" data-act="menu">Menu</button></div></div>`; wireResults(st,start); }
+    const st=$("#bossStage"); st.innerHTML=`<div class="results"><div class="big">Boss defeated!</div><div>${starsSVG(s,36)}</div><p class="sub">Hearts left: ${hearts}</p><div class="choices"><button class="go" data-act="again">Rematch</button><button class="go alt" data-act="menu">Menu</button></div></div>`; wireResults(st,start); }
+  function lose(){ const st=$("#bossStage"); st.innerHTML=`<div class="results"><div>${bossSVG(90)}</div><div class="big">So close</div><p class="sub">Boss had ${hp} HP left. New questions every round.</p><div class="choices"><button class="go" data-act="again">Rematch</button><button class="go alt" data-act="menu">Menu</button></div></div>`; wireResults(st,start); }
   return {start};
 })();
 
@@ -825,15 +832,15 @@ const Fix = (()=>{
     $("#fixStage").querySelectorAll(".mc .choice").forEach(x=>{ if(x.textContent===q.a) x.classList.add("right"); });
     queue.shift();
     if(ok){ beep("good"); streak[k]=(streak[k]||0)+1;
-      if(streak[k]>=2){ Miss.clear(k); fixed++; $("#fixStage .feedback").innerHTML=`<span class="ok">✔ Fixed for good!</span><span class="why">${q.why}</span>`; }
-      else { queue.splice(Math.min(3,queue.length),0,k); $("#fixStage .feedback").innerHTML=`<span class="ok">✔ Right. It'll come back once more.</span><span class="why">${q.why}</span>`; } }
+      if(streak[k]>=2){ Miss.clear(k); fixed++; $("#fixStage .feedback").innerHTML=`<span class="ok">Fixed for good!</span><span class="why">${q.why}</span>`; }
+      else { queue.splice(Math.min(3,queue.length),0,k); $("#fixStage .feedback").innerHTML=`<span class="ok">Right. It'll come back once more.</span><span class="why">${q.why}</span>`; } }
     else { beep("bad"); b.classList.add("wrong"); streak[k]=0; queue.splice(Math.min(2,queue.length),0,k);
-      $("#fixStage .feedback").innerHTML=`<span class="no">✘ Not yet. It'll come back soon.</span><span class="why">${q.why}</span>`; }
+      $("#fixStage .feedback").innerHTML=`<span class="no">Not yet. It'll come back soon.</span><span class="why">${q.why}</span>`; }
     setTimeout(next, ok?900:2000);
   }
   function done(){
     beep("win"); if(fixed) confetti();
-    const st=$("#fixStage"); st.innerHTML=`<div class="results"><div style="font-size:60px">🧹</div><div class="big">${fixed?`${fixed} mistake${fixed>1?"s":""} fixed`:"Nothing to fix"}</div><p class="sub">Your mistake list is empty. Anything you miss in the other games will show up here.</p><div class="choices"><button class="go" data-act="menu">Menu</button></div></div>`;
+    const st=$("#fixStage"); st.innerHTML=`<div class="results"><div class="big">${fixed?`${fixed} mistake${fixed>1?"s":""} fixed`:"Nothing to fix"}</div><p class="sub">Your mistake list is empty. Anything you miss in the other games will show up here.</p><div class="choices"><button class="go" data-act="menu">Menu</button></div></div>`;
     st.querySelector('[data-act=menu]').onclick=home;
   }
   return {start};
@@ -889,7 +896,7 @@ const Key = (()=>{
         ${tbl.map(e=>`<tr><th>${e.n}</th><td>${h(e.z)}</td><td>${h(roundMass(e))} <span class="sub">(${fmtMass(e)})</span></td><td>${h(e.z)}</td><td>${h(neutrons(e))}</td><td>${h(e.z)}</td></tr>`).join("")}</table>
       <p class="note">Masses are rounded to the nearest whole number for the neutron formula. If your class periodic table shows slightly different decimals, the rounded number should still match.</p>
       <h3>3. Electron drawings</h3>
-      <div class="grid">${draw.map(z=>{const e=byZ(z);return `<div class="card center"><b>${e.n}</b> <span class="sub">${z} electrons → ${shells(z).join(", ")}</span><div class="hide" style="margin-top:6px">${atomSVG(z,answerSeats(z),{p:z,n:neutrons(e),levels:Math.max(shells(z).length,1)})}</div></div>`;}).join("")}</div>`;
+      <div class="grid">${draw.map(z=>{const e=byZ(z);return `<div class="card center"><b>${e.n}</b> <span class="sub">${z} electrons: ${shells(z).join(", ")}</span><div class="hide" style="margin-top:6px">${atomSVG(z,answerSeats(z),{p:z,n:neutrons(e),levels:Math.max(shells(z).length,1)})}</div></div>`;}).join("")}</div>`;
     st.querySelectorAll(".hide").forEach(x=>x.onclick=()=>{ x.classList.remove("hide"); beep("tap"); });
     $("#revealAll").onclick=()=>st.querySelectorAll(".hide").forEach(x=>x.classList.remove("hide"));
   }
