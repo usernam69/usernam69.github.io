@@ -37,15 +37,23 @@ button.card:hover{transform:translateY(-2px);border-color:var(--accent)}
 .bar h2{margin:0;font-size:22px}
 .hud{display:flex;gap:10px;flex-wrap:wrap}
 .pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700}
-.mkq{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.mkq:first-of-type{border-top:0}
-.mkq .lab{min-width:150px;font-weight:700}
-.mk{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;min-width:92px}
-input.mk{width:84px}
-.mk.right{border-color:#2fd39a;background:#12372f}.mk.wrong{border-color:#ff5d73;background:#3a1a26}
-.mkcol{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
-.mkh{margin:22px 0 4px;font-size:17px}.mkh small{color:var(--muted);font-weight:500;font-size:13px}
-.mkscore{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+#mkStage{background:#fff;color:#111;border:1px solid #cfd3dc;border-radius:6px;padding:26px 28px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#mkStage .sub,#mkStage p{color:#444}
+.mkhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:6px}
+.mkhead b{font-size:20px}
+.mkh{margin:22px 0 8px;font-size:17px;font-weight:700;color:#111}.mkh small{font-weight:400;font-size:13px;color:#555;font-style:italic}
+table.mkt{width:100%;border-collapse:collapse;font-size:15px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+table.mkt th,table.mkt td{border:1.5px solid #222;padding:8px 10px;text-align:left;vertical-align:middle}
+table.mkt th{background:#f1f1f1;font-size:13px}
+table.mkt td.el{font-weight:700;white-space:nowrap}
+.mk{background:#fff;color:#111;border:1px solid #777;border-radius:4px;padding:7px 8px;font:inherit;font-size:15px;max-width:100%}
+select.mk{min-width:120px}
+input.mk{width:76px}
+.mk.right{background:#d9f3e4;border-color:#1c9a5f}.mk.wrong{background:#fde1e5;border-color:#d0334a}
+#mkStage .no{color:#c0243b;font-size:12px;font-weight:700;margin-top:3px}
+.mkscore{background:#f6f8ff;border:2px solid #223;border-radius:6px;padding:14px 16px;margin:12px 0}
+#mkStage .go{font-family:system-ui,sans-serif}
+@media(max-width:640px){#mkStage{padding:14px 10px}table.mkt th,table.mkt td{padding:5px 4px}input.mk{width:58px}select.mk{min-width:0;width:100%}}
 .stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;min-height:280px}
 .center{text-align:center}
 .big{font-size:44px;font-weight:900;line-height:1.1}
@@ -878,24 +886,23 @@ const Mock = (()=>{
     render();
   }
   function render(){
-    const sec1=cls.map((z,k)=>`<div class="mkq"><span class="lab">${k+1}. ${byZ(z).n} (${byZ(z).s})</span>${sel(["Metal","Nonmetal","Metalloid"],CATNAME[cat(z)])}</div>`).join("");
-    const sec2=PART.map(([n,c,l],k)=>`<div class="mkq" data-grp="part"><span class="lab">${n}</span><span class="mkcol">Charge${sel(CHG,c)}</span><span class="mkcol">Location${sel(LOC,l)}</span></div>`).join("");
-    const sec3=tbl.map(z=>{ const e=byZ(z); return `<div class="mkq" data-grp="tbl" data-z="${z}"><span class="lab">${e.n} (${e.s})<br><span class="sub">mass on the table: ${fmtMass(e)}</span></span>
-      <span class="mkcol">Atomic #${num(e.z)}</span><span class="mkcol">Atomic mass (rounded)${num(roundMass(e))}</span><span class="mkcol">Protons${num(e.z)}</span><span class="mkcol">Neutrons${num(neutrons(e))}</span><span class="mkcol">Electrons${num(e.z)}</span></div>`; }).join("");
-    const sec4=atm.map(z=>{ const e=byZ(z), sh=shells(z); return `<div class="mkq" data-grp="atm" data-z="${z}"><span class="lab">${e.n} (${e.s})<br><span class="sub">${z} electrons</span></span>`+
-      [1,2,3,4].map(L=>`<span class="mkcol">Level ${L}${num(sh[L-1]||0)}</span>`).join("")+`</div>`; }).join("");
-    $("#mkStage").innerHTML=`<div id="mkTop"><p class="sub">This is my best guess at the quiz, built from your review sheet. Real quizzes can differ, so use it as practice. Fill everything in, then submit. Nothing is marked until you do.</p></div>
-      <h3 class="mkh">1. Metal, nonmetal or metalloid <small>6 points</small></h3>${sec1}
-      <h3 class="mkh">2. Parts of an atom <small>6 points</small></h3>${sec2}
-      <h3 class="mkh">3. Fill in the table <small>15 points. Round the mass to a whole number.</small></h3>${sec3}
-      <h3 class="mkh">4. Fill the energy levels <small>6 points. Write how many electrons go in each level, 0 if none.</small></h3>${sec4}
-      <div class="choices" style="margin-top:18px"><button class="go" id="mkSubmit">Submit</button><button class="go alt" id="mkMenu">Menu</button></div>`;
+    const sec1=`<table class="mkt"><tr><th>Element</th><th>Metal, nonmetal or metalloid?</th></tr>`+cls.map(z=>`<tr class="mkq"><td class="el">${byZ(z).n} (${byZ(z).s})</td><td>${sel(["Metal","Nonmetal","Metalloid"],CATNAME[cat(z)])}</td></tr>`).join("")+`</table>`;
+    const sec2=`<table class="mkt"><tr><th>Particle</th><th>Charge</th><th>Location</th></tr>`+PART.map(([n,c,l])=>`<tr class="mkq" data-grp="part"><td class="el">${n}</td><td>${sel(CHG,c)}</td><td>${sel(LOC,l)}</td></tr>`).join("")+`</table>`;
+    const sec3=`<table class="mkt"><tr><th>Element</th><th>Atomic #</th><th>Atomic mass (rounded)</th><th>Protons</th><th>Neutrons</th><th>Electrons</th></tr>`+tbl.map(z=>{ const e=byZ(z); return `<tr class="mkq" data-grp="tbl" data-z="${z}"><td class="el">${e.n} (${e.s})<div class="sub" style="font-weight:400;font-size:12px">table mass: ${fmtMass(e)}</div></td><td>${num(e.z)}</td><td>${num(roundMass(e))}</td><td>${num(e.z)}</td><td>${num(neutrons(e))}</td><td>${num(e.z)}</td></tr>`; }).join("")+`</table>`;
+    const sec4=`<table class="mkt"><tr><th>Element</th><th>Electrons</th><th>Level 1</th><th>Level 2</th><th>Level 3</th><th>Level 4</th></tr>`+atm.map(z=>{ const e=byZ(z), sh=shells(z); return `<tr class="mkq" data-grp="atm" data-z="${z}"><td class="el">${e.n} (${e.s})</td><td>${z}</td>`+[1,2,3,4].map(L=>`<td>${num(sh[L-1]||0)}</td>`).join("")+`</tr>`; }).join("")+`</table>`;
+    $("#mkStage").innerHTML=`<div class="mkhead"><b>Practice Quiz: Atoms and the Periodic Table</b><span>Name: ______________ &nbsp; Date: ________</span></div>
+      <div id="mkTop"><p class="sub">This is my best guess at the quiz, built from your review sheet. The real one may differ, so use it as practice. Fill everything in, then submit. Nothing is marked until you do.</p></div>
+      <h3 class="mkh">1. Metal, nonmetal or metalloid <small>(6 points)</small></h3>${sec1}
+      <h3 class="mkh">2. Parts of an atom <small>(6 points)</small></h3>${sec2}
+      <h3 class="mkh">3. Fill in the table <small>(15 points) Round the mass to a whole number.</small></h3>${sec3}
+      <h3 class="mkh">4. Fill the energy levels <small>(6 points) Write how many electrons go in each level, 0 if none.</small></h3>${sec4}
+      <div class="choices" style="margin-top:20px"><button class="go" id="mkSubmit">Submit</button><button class="go alt" id="mkMenu" style="background:#fff;color:#223;border:1px solid #223">Menu</button></div>`;
     $("#mkSubmit").onclick=submit; $("#mkMenu").onclick=home;
     $("#mkStage").querySelectorAll("input.mk").forEach(inp=>inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ const all=[...$("#mkStage").querySelectorAll("input.mk")]; const j=all.indexOf(inp); if(all[j+1]) all[j+1].focus(); } }));
   }
   function mark(el){ const a=el.dataset.a; const v=el.value.trim(); const ok = el.tagName==="SELECT" ? v===a : (v!==""&&parseInt(v,10)===+a);
     el.classList.add(ok?"right":"wrong");
-    if(!ok){ if(el.tagName==="SELECT"){ el.insertAdjacentHTML("afterend",`<div class="sub no" style="font-size:12px">${a}</div>`); } else { el.value=(v||"blank")+" ("+a+")"; el.style.width="150px"; } }
+    if(!ok){ if(el.tagName==="SELECT"){ el.insertAdjacentHTML("afterend",`<div class="sub no" style="font-size:12px">${a}</div>`); } else { el.value=(v||"blank")+" ("+a+")"; el.style.width="118px"; } }
     el.disabled=true; return ok; }
   function submit(){
     if(graded) return;
@@ -907,7 +914,7 @@ const Mock = (()=>{
       if(grp==="atm"){
         const vals=fields.map(f=>f.value.trim()===""?0:parseInt(f.value,10)||0);
         const allOk=fields.every((f,k)=>vals[k]===+f.dataset.a), sumOk=vals.reduce((a,b)=>a+b,0)===z;
-        fields.forEach(f=>{ const g=(f.value.trim()===""?0:parseInt(f.value,10))===+f.dataset.a; f.classList.add(g?"right":"wrong"); if(!g) f.value=(f.value.trim()||"0")+" ("+f.dataset.a+")"; f.style.width=g?"":"110px"; f.disabled=true; });
+        fields.forEach(f=>{ const g=(f.value.trim()===""?0:parseInt(f.value,10))===+f.dataset.a; f.classList.add(g?"right":"wrong"); if(!g) f.value=(f.value.trim()||"0")+" ("+f.dataset.a+")"; f.style.width=g?"":"84px"; f.disabled=true; });
         const pts=allOk?2:sumOk?1:0; sc.a+=pts; if(pts<2) wrongZ.atom.push(z);
       } else {
         let allRight=true; fields.forEach(f=>{ const ok=mark(f); if(ok){ if(!grp) sc.c++; else if(grp==="part") sc.p++; else sc.t++; } else allRight=false; });
