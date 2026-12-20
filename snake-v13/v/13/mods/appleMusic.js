@@ -1,5 +1,5 @@
-// Apple Music mod: each apple plays the next beat of a looping four-chord song.
-// Nothing plays until the first apple is eaten.
+// Apple Music mod: the first apple starts a continuous looping four-chord song.
+// Nothing plays until the first apple is eaten; later apples re-time the loop.
 window.appleMusic = window.appleMusic || {};
 
 window.appleMusic.runCodeBefore = function () {
@@ -20,8 +20,13 @@ window.appleMusic.runCodeBefore = function () {
     { root: 98.00, third: 4 }
   ];
 
-  // One instrument per five apples; the beat pattern still advances each apple.
+  // One instrument per five apples; the beat pattern advances on its own too.
   var instruments = ["kick", "hat", "snare", "bass", "lead", "chord"];
+  var BEAT_MS = 320;
+  var stepCount = 0;
+  var appleCount = 0;
+  var running = false;
+  var timer = null;
 
   var steps = [
     {}, {}, {}, {},
@@ -138,12 +143,12 @@ window.appleMusic.runCodeBefore = function () {
     return [0, chord.third, 7][degree] || 0;
   }
 
-  function playStep(count) {
-    var n = Math.max(1, Number(count) || 1);
+  function playStep(stepNumber, appleNumber) {
+    var n = Math.max(1, Number(stepNumber) || 1);
     var index = (n - 1) % steps.length;
     var chord = chords[Math.floor((n - 1) / steps.length) % chords.length];
     var step = steps[index];
-    var inst = instruments[Math.floor((n - 1) / 5) % instruments.length];
+    var inst = instruments[Math.floor((Math.max(1, Number(appleNumber) || 1) - 1) / 5) % instruments.length];
     var degree = step.degree || 0;
     var t = ctx.currentTime + 0.015;
 
@@ -178,14 +183,46 @@ window.appleMusic.runCodeBefore = function () {
     });
   }
 
+  // Keep the song going while no apples are being eaten.
+  function schedule() {
+    if (!running || !window.setTimeout || !window.clearTimeout) return;
+    timer = window.setTimeout(function () {
+      timer = null;
+      if (!running) return;
+      if (!ctx || ctx.state !== "running") {
+        schedule();
+        return;
+      }
+      stepCount++;
+      playStep(stepCount, appleCount);
+      schedule();
+    }, BEAT_MS);
+  }
+
+  function retime() {
+    if (!running) return;
+    if (timer !== null) {
+      try { window.clearTimeout(timer); } catch (err) {}
+      timer = null;
+    }
+    schedule();
+  }
+
   window.__playAppleMusic = function (count) {
     if (!audio()) return;
-    var t = ctx.currentTime + 0.015;
     if (count === "golden") {
-      golden(t);
+      golden(ctx.currentTime + 0.015);
       return;
     }
-    playStep(count);
+    appleCount = Math.max(1, Number(count) || appleCount || 1);
+    stepCount++;
+    playStep(stepCount, appleCount);
+    if (!running) {
+      running = true;
+      schedule();
+    } else {
+      retime();
+    }
   };
 };
 
