@@ -61,7 +61,7 @@
 
   window.webSnake._modInfoCache = null;
   window.webSnake._modInfoUrl =
-    "mod-info.json";
+    "mod-info.json?v=apple-music-1";
 
   // webLatestVersion is a top-level `let` in snake-web-initial.js, so it is reachable by name
   // (never as window.webLatestVersion) and only once that script has run. Returns null before then.
