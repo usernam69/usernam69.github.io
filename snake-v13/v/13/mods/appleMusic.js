@@ -20,23 +20,14 @@ window.appleMusic.runCodeBefore = function () {
     { root: 98.00, third: 4 }
   ];
 
+  // One instrument per five apples; the beat pattern still advances each apple.
+  var instruments = ["kick", "hat", "snare", "bass", "lead", "chord"];
+
   var steps = [
-    { inst: "kick" },
-    { inst: "hat" },
-    { inst: "snare" },
-    { inst: "hat" },
-    { inst: "bass", degree: 0 },
-    { inst: "hat" },
-    { inst: "bass", degree: 2 },
-    { inst: "hat", open: true },
-    { inst: "kick" },
-    { inst: "lead", degree: 0 },
-    { inst: "snare" },
-    { inst: "hat" },
-    { inst: "bass", degree: 1 },
-    { inst: "lead", degree: 2 },
-    { inst: "hat" },
-    { inst: "chord" }
+    {}, {}, {}, {},
+    { degree: 0 }, {}, { degree: 2 }, { open: true },
+    {}, { degree: 0 }, {}, {},
+    { degree: 1 }, { degree: 2 }, {}, {}
   ];
 
   function audio() {
@@ -152,9 +143,11 @@ window.appleMusic.runCodeBefore = function () {
     var index = (n - 1) % steps.length;
     var chord = chords[Math.floor((n - 1) / steps.length) % chords.length];
     var step = steps[index];
+    var inst = instruments[Math.floor((n - 1) / 5) % instruments.length];
+    var degree = step.degree || 0;
     var t = ctx.currentTime + 0.015;
 
-    switch (step.inst) {
+    switch (inst) {
       case "kick":
         kick(t);
         break;
@@ -165,10 +158,10 @@ window.appleMusic.runCodeBefore = function () {
         hat(t, !!step.open);
         break;
       case "bass":
-        tone(chord.root * Math.pow(2, interval(chord, step.degree) / 12), t, 0.26, 0.3, "sawtooth", 520);
+        tone(chord.root * Math.pow(2, interval(chord, degree) / 12), t, 0.26, 0.3, "sawtooth", 520);
         break;
       case "lead":
-        tone(chord.root * 4 * Math.pow(2, interval(chord, step.degree) / 12), t, 0.18, 0.26, "square", 3000);
+        tone(chord.root * 4 * Math.pow(2, interval(chord, degree) / 12), t, 0.18, 0.26, "square", 3000);
         break;
       case "chord":
         tone(chord.root * 2, t, 0.34, 0.1, "sine");
