@@ -14,7 +14,7 @@
     "appleMusic": {
       "displayName": "Apple Music",
       "hasUrl": true,
-      "url": "mods/appleMusic.js?v=apple-song-6",
+      "url": "mods/appleMusic.js?v=apple-song-7",
       "modDescription": {
         "descriptionName": "Apple Music",
         "authors": [
@@ -22,12 +22,12 @@
             "name": "usernam69"
           }
         ],
-        "description": "Starts silent. The first apple starts a continuous 16-step Am-F-C-G beat that keeps playing between apples; the instrument changes every five apples (kick, hat, snare, bass, lead, chord). Golden apples add a flourish."
+        "description": "Starts silent. The first apple starts a continuous 16-step Am-F-C-G beat that keeps playing between apples; every five apples layers in one more instrument (kick, hat, snare, bass, lead, chord) until the full mix plays. Golden apples add a flourish."
       },
       "web": [
         {
           "version": 13,
-          "url": "mods/appleMusic.js?v=apple-song-6"
+          "url": "mods/appleMusic.js?v=apple-song-7"
         }
       ],
       "mobile": {
