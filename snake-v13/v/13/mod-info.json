@@ -11,6 +11,30 @@
     "moreInfoLink": "about_update.md"
   },
   "modsConfig": {
+    "appleMusic": {
+      "displayName": "Apple Music",
+      "hasUrl": true,
+      "url": "mods/appleMusic.js",
+      "modDescription": {
+        "descriptionName": "Apple Music",
+        "authors": [
+          {
+            "name": "usernam69"
+          }
+        ],
+        "description": "Plays a short synthesized jingle for every apple eaten. The root note climbs a pentatonic scale as your score grows, and golden apples get a brighter flourish."
+      },
+      "web": [
+        {
+          "version": 13,
+          "url": "mods/appleMusic.js"
+        }
+      ],
+      "mobile": {
+        "support": true,
+        "description": "Full support"
+      }
+    },
     "moreMenu": {
       "displayName": "More Menu Mod",
       "hasUrl": true,
