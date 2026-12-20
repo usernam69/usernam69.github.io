@@ -218,9 +218,16 @@ window.appleMusic.alterSnakeCode = function (code) {
     "T6E=function(a){}"
   );
 
-  return inject(
+  var hooked = inject(
     quiet,
     "c||(c=!0,g?L6E.G$c.play():",
     "c||(c=!0,g&&window.__playAppleMusic&&window.__playAppleMusic(\"golden\"),g?L6E.G$c.play():"
+  );
+
+  // Halve the game's default apple-eat beep so the beat sits in front of it.
+  return inject(
+    hooked,
+    "Q4E.rWd.play()",
+    "(Q4E.rWd.Ba&&(Q4E.rWd.Ba.gain.value=.5),Q4E.rWd.play())"
   );
 };
