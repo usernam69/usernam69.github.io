@@ -210,8 +210,16 @@ window.appleMusic.alterSnakeCode = function (code) {
     "a.Sh++;var h=d6E(a.settings);",
     "a.Sh++;window.__playAppleMusic&&window.__playAppleMusic(a.Sh);var h=d6E(a.settings);"
   );
-  return inject(
+
+  // Silence the steering blip so the beat is the only movement sound.
+  var quiet = inject(
     next,
+    "T6E=function(a){switch(a.direction){case \"DOWN\":Q4E.DOWN.play();break;case \"UP\":Q4E.UP.play();break;case \"LEFT\":Q4E.LEFT.play();break;case \"RIGHT\":Q4E.RIGHT.play()}}",
+    "T6E=function(a){}"
+  );
+
+  return inject(
+    quiet,
     "c||(c=!0,g?L6E.G$c.play():",
     "c||(c=!0,g&&window.__playAppleMusic&&window.__playAppleMusic(\"golden\"),g?L6E.G$c.play():"
   );

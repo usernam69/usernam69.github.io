@@ -14,7 +14,7 @@
     "appleMusic": {
       "displayName": "Apple Music",
       "hasUrl": true,
-      "url": "mods/appleMusic.js?v=apple-song-2",
+      "url": "mods/appleMusic.js?v=apple-song-3",
       "modDescription": {
         "descriptionName": "Apple Music",
         "authors": [
@@ -27,7 +27,7 @@
       "web": [
         {
           "version": 13,
-          "url": "mods/appleMusic.js?v=apple-song-2"
+          "url": "mods/appleMusic.js?v=apple-song-3"
         }
       ],
       "mobile": {
