@@ -1,4 +1,4 @@
-// Apple Music mod: the first apple starts a continuous looping four-chord song.
+// Apple Music mod: the first apple starts a continuous four-chord song with a mixed drum groove.
 // Nothing plays until the first apple is eaten; later apples re-time the loop.
 window.appleMusic = window.appleMusic || {};
 
@@ -12,7 +12,7 @@ window.appleMusic.runCodeBefore = function () {
   var master = null;
   var noise = null;
 
-  // Am - F - C - G, one chord every 16 apples.
+  // Am - F - C - G, one chord per 16-step loop.
   var chords = [
     { root: 110.00, third: 3 },
     { root: 87.31, third: 4 },
@@ -20,20 +20,27 @@ window.appleMusic.runCodeBefore = function () {
     { root: 98.00, third: 4 }
   ];
 
-  // Every five apples adds one more instrument to the mix; the beat runs on its own too.
-  var instruments = ["kick", "hat", "snare", "bass", "lead", "chord"];
+  // The drum groove plays from the first apple; every five apples after
+  // that layers in one more melodic instrument.
+  var instruments = ["drums", "bass", "lead", "chord"];
   var BEAT_MS = 320;
   var stepCount = 0;
   var appleCount = 0;
   var running = false;
   var timer = null;
 
-  var steps = [
-    {}, {}, {}, {},
-    { degree: 0 }, {}, { degree: 2 }, { open: true },
-    {}, { degree: 0 }, {}, {},
-    { degree: 1 }, { degree: 2 }, {}, {}
-  ];
+  // 16 eighth-note steps per loop. Each instrument plays its own positions,
+  // so the layers interlock into one beat instead of hitting together.
+  var kickSteps = [0, 2, 4, 6, 8, 10, 12, 14];
+  var snareSteps = [4, 12];
+  var openHatStep = 14;
+  var bassDegrees = { 0: 0, 4: 0, 6: 2, 9: 0, 12: 1, 13: 2 };
+  var leadDegrees = { 2: 0, 7: 2, 10: 1, 14: 2 };
+  var chordSteps = [0, 8, 14];
+
+  function hits(list, index) {
+    return list.indexOf(index) !== -1;
+  }
 
   function audio() {
     var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -143,44 +150,43 @@ window.appleMusic.runCodeBefore = function () {
     return [0, chord.third, 7][degree] || 0;
   }
 
-  function playInstrument(inst, t, step, chord, degree) {
+  function playInstrument(inst, index, chord, t) {
     switch (inst) {
-      case "kick":
-        kick(t);
-        break;
-      case "snare":
-        snare(t);
-        break;
-      case "hat":
-        hat(t, !!step.open);
+      case "drums":
+        if (hits(kickSteps, index)) kick(t);
+        hat(t, index === openHatStep);
+        if (hits(snareSteps, index)) snare(t);
         break;
       case "bass":
-        tone(chord.root * Math.pow(2, interval(chord, degree) / 12), t, 0.26, 0.3, "sawtooth", 520);
+        if (index in bassDegrees) {
+          tone(chord.root * Math.pow(2, interval(chord, bassDegrees[index]) / 12), t, 0.26, 0.3, "sawtooth", 520);
+        }
         break;
       case "lead":
-        tone(chord.root * 4 * Math.pow(2, interval(chord, degree) / 12), t, 0.18, 0.26, "square", 3000);
+        if (index in leadDegrees) {
+          tone(chord.root * 4 * Math.pow(2, interval(chord, leadDegrees[index]) / 12), t, 0.18, 0.26, "square", 3000);
+        }
         break;
       case "chord":
-        tone(chord.root * 2, t, 0.34, 0.1, "sine");
-        tone(chord.root * 2 * Math.pow(2, chord.third / 12), t, 0.34, 0.1, "sine");
-        tone(chord.root * 2 * Math.pow(2, 7 / 12), t, 0.34, 0.1, "sine");
+        if (hits(chordSteps, index)) {
+          tone(chord.root * 2, t, 0.34, 0.1, "sine");
+          tone(chord.root * 2 * Math.pow(2, chord.third / 12), t, 0.34, 0.1, "sine");
+          tone(chord.root * 2 * Math.pow(2, 7 / 12), t, 0.34, 0.1, "sine");
+        }
         break;
     }
   }
 
   function playStep(stepNumber, appleNumber) {
     var n = Math.max(1, Number(stepNumber) || 1);
-    var index = (n - 1) % steps.length;
-    var chord = chords[Math.floor((n - 1) / steps.length) % chords.length];
-    var step = steps[index];
+    var index = (n - 1) % 16;
+    var chord = chords[Math.floor((n - 1) / 16) % chords.length];
     var a = Math.max(1, Number(appleNumber) || 1);
-    var level = Math.floor((a - 1) / 5);
-    var degree = step.degree || 0;
+    var level = Math.min(instruments.length - 1, Math.floor((a - 1) / 5));
     var t = ctx.currentTime + 0.015;
 
-    // Every five apples layers one more instrument into the mix.
-    for (var i = 0; i < instruments.length && i <= level; i++) {
-      playInstrument(instruments[i], t, step, chord, degree);
+    for (var i = 0; i <= level; i++) {
+      playInstrument(instruments[i], index, chord, t);
     }
   }
 

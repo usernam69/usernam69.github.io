@@ -10,7 +10,7 @@ Use the in-game mod picker, or append `?mod=<key>` to the URL. For example: <htt
 
 Use `?mod=none` for the unmodified game. Click **Play**, then steer with the arrow keys or WASD. On-screen controls work as in the original.
 
-Select **Apple Music** in the mod picker, or append `?mod=appleMusic` to the URL, for a looping four-chord song. The game starts silent; the first apple starts a steady beat that keeps playing while you are not eating apples. The 16-step pattern moves through Am–F–C–G, and every five apples layers in one more instrument (kick, hat, snare, bass, lead, chord) until the full mix plays. Eating an apple re-times the beat without skipping or doubling a step. Golden apples add a short flourish. Sound starts after your first click or key press, as browsers require. Music is off under `?mod=none` and the other mods.
+Select **Apple Music** in the mod picker, or append `?mod=appleMusic` to the URL, for a looping four-chord song. The game starts silent; the first apple starts a steady beat that keeps playing while you are not eating apples. The 16-step pattern moves through Am–F–C–G, Kick, hi-hat and snare play one interlocking drum groove from the start, and bass, lead and chords each join every five apples. Eating an apple re-times the beat without skipping or doubling a step. Golden apples add a short flourish. Sound starts after your first click or key press, as browsers require. Music is off under `?mod=none` and the other mods.
 
 ## Mods
 
