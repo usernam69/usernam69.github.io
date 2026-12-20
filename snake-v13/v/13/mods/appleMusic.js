@@ -46,9 +46,15 @@ window.appleMusic.runCodeBefore = function () {
       try {
         ctx = new Ctx();
         master = ctx.createGain();
-        master.gain.value = 0.3;
+        master.gain.value = 0.8;
+        // Safety limiter only: catches stacked peaks, leaves normal beats untouched.
         if (ctx.createDynamicsCompressor) {
           var comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -3;
+          comp.knee.value = 0;
+          comp.ratio.value = 20;
+          comp.attack.value = 0.003;
+          comp.release.value = 0.1;
           master.connect(comp);
           comp.connect(ctx.destination);
         } else {
@@ -134,7 +140,7 @@ window.appleMusic.runCodeBefore = function () {
   }
 
   function hat(start, open) {
-    noiseHit(start, open ? 0.22 : 0.055, open ? 0.11 : 0.13, 7000, "highpass");
+    noiseHit(start, open ? 0.22 : 0.065, open ? 0.18 : 0.2, 7000, "highpass");
   }
 
   function interval(chord, degree) {
@@ -159,15 +165,15 @@ window.appleMusic.runCodeBefore = function () {
         hat(t, !!step.open);
         break;
       case "bass":
-        tone(chord.root * Math.pow(2, interval(chord, step.degree) / 12), t, 0.26, 0.24, "sawtooth", 520);
+        tone(chord.root * Math.pow(2, interval(chord, step.degree) / 12), t, 0.26, 0.3, "sawtooth", 520);
         break;
       case "lead":
-        tone(chord.root * 4 * Math.pow(2, interval(chord, step.degree) / 12), t, 0.18, 0.16, "square", 3000);
+        tone(chord.root * 4 * Math.pow(2, interval(chord, step.degree) / 12), t, 0.18, 0.26, "square", 3000);
         break;
       case "chord":
-        tone(chord.root * 2, t, 0.34, 0.075, "sine");
-        tone(chord.root * 2 * Math.pow(2, chord.third / 12), t, 0.34, 0.075, "sine");
-        tone(chord.root * 2 * Math.pow(2, 7 / 12), t, 0.34, 0.075, "sine");
+        tone(chord.root * 2, t, 0.34, 0.1, "sine");
+        tone(chord.root * 2 * Math.pow(2, chord.third / 12), t, 0.34, 0.1, "sine");
+        tone(chord.root * 2 * Math.pow(2, 7 / 12), t, 0.34, 0.1, "sine");
         break;
     }
   }
@@ -175,7 +181,7 @@ window.appleMusic.runCodeBefore = function () {
   // Golden apples do not increment the score, so they get their own flourish.
   function golden(t) {
     [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach(function (freq, i) {
-      tone(freq, t + i * 0.05, 0.2, 0.13, "sine");
+      tone(freq, t + i * 0.05, 0.2, 0.18, "sine");
     });
   }
 
