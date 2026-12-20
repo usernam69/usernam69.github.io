@@ -1,6 +1,10 @@
-// Short WebAudio jingle for every apple eaten in the v13 mirror.
-// No external files: everything is synthesized locally.
-(function () {
+// Apple Music mod: synthesizes a short jingle for every apple eaten.
+window.appleMusic = window.appleMusic || {};
+
+window.appleMusic.runCodeBefore = function () {
+  if (window.__appleMusicInstalled) return;
+  window.__appleMusicInstalled = true;
+
   "use strict";
 
   var ctx = null;
@@ -66,4 +70,25 @@
       note(hz(root + interval), t + i * 0.055, 0.16, 0.18, "triangle");
     });
   };
-})();
+};
+
+window.appleMusic.alterSnakeCode = function (code) {
+  function inject(text, from, to) {
+    if (text.indexOf(to) !== -1) return text;
+    if (text.indexOf(from) === -1) {
+      throw new Error("Apple Music: snake.js hook not found: " + from);
+    }
+    return text.replace(from, function () { return to; });
+  }
+
+  var next = inject(
+    code,
+    "a.Sh++;var h=d6E(a.settings);",
+    "a.Sh++;window.__playAppleMusic&&window.__playAppleMusic(a.Sh);var h=d6E(a.settings);"
+  );
+  return inject(
+    next,
+    "c||(c=!0,g?L6E.G$c.play():",
+    "c||(c=!0,g&&window.__playAppleMusic&&window.__playAppleMusic(\"golden\"),g?L6E.G$c.play():"
+  );
+};
