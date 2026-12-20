@@ -113,7 +113,7 @@ let externalConfig = {
 
     //Make a synchronous request for modInfo JSON file
     let req = new XMLHttpRequest();
-    req.open('GET', 'mod-info.json?v=apple-song-5', false);
+    req.open('GET', 'mod-info.json?v=apple-song-6', false);
     req.onload = function() {
       if(this.status === 200) {
         try {
