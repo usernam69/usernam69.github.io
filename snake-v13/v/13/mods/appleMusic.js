@@ -1,4 +1,5 @@
-// Apple Music mod: synthesizes a short jingle for every apple eaten.
+// Apple Music mod: each apple plays the next beat of a looping four-chord song.
+// Nothing plays until the first apple is eaten.
 window.appleMusic = window.appleMusic || {};
 
 window.appleMusic.runCodeBefore = function () {
@@ -9,7 +10,34 @@ window.appleMusic.runCodeBefore = function () {
 
   var ctx = null;
   var master = null;
-  var pentatonic = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];
+  var noise = null;
+
+  // Am - F - C - G, one chord every 16 apples.
+  var chords = [
+    { root: 110.00, third: 3 },
+    { root: 87.31, third: 4 },
+    { root: 130.81, third: 4 },
+    { root: 98.00, third: 4 }
+  ];
+
+  var steps = [
+    { inst: "kick" },
+    { inst: "hat" },
+    { inst: "snare" },
+    { inst: "hat" },
+    { inst: "bass", degree: 0 },
+    { inst: "hat" },
+    { inst: "bass", degree: 2 },
+    { inst: "hat", open: true },
+    { inst: "kick" },
+    { inst: "lead", degree: 0 },
+    { inst: "snare" },
+    { inst: "hat" },
+    { inst: "bass", degree: 1 },
+    { inst: "lead", degree: 2 },
+    { inst: "hat" },
+    { inst: "chord" }
+  ];
 
   function audio() {
     var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -18,8 +46,18 @@ window.appleMusic.runCodeBefore = function () {
       try {
         ctx = new Ctx();
         master = ctx.createGain();
-        master.gain.value = 0.35;
-        master.connect(ctx.destination);
+        master.gain.value = 0.3;
+        if (ctx.createDynamicsCompressor) {
+          var comp = ctx.createDynamicsCompressor();
+          master.connect(comp);
+          comp.connect(ctx.destination);
+        } else {
+          master.connect(ctx.destination);
+        }
+        var len = Math.floor(ctx.sampleRate * 0.3);
+        noise = ctx.createBuffer(1, len, ctx.sampleRate);
+        var data = noise.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       } catch (err) {
         return null;
       }
@@ -36,39 +74,119 @@ window.appleMusic.runCodeBefore = function () {
   window.addEventListener("keydown", unlock, { passive: true });
   window.addEventListener("touchstart", unlock, { passive: true });
 
-  function hz(semitones) {
-    return 261.63 * Math.pow(2, semitones / 12);
+  function envelope(gain, start, peak, attack, duration) {
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(peak, start + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
   }
 
-  function note(freq, start, duration, peak, wave) {
+  function tone(freq, start, duration, peak, type, cutoff) {
     var osc = ctx.createOscillator();
     var gain = ctx.createGain();
-    osc.type = wave || "triangle";
+    osc.type = type || "triangle";
     osc.frequency.setValueAtTime(freq, start);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(peak, start + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    osc.connect(gain);
+    envelope(gain, start, peak, 0.006, duration);
+    if (cutoff) {
+      var filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(cutoff, start);
+      osc.connect(filter);
+      filter.connect(gain);
+    } else {
+      osc.connect(gain);
+    }
     gain.connect(master);
     osc.start(start);
     osc.stop(start + duration + 0.02);
   }
 
-  // Each apple climbs one step of a pentatonic scale, so the phrase changes
-  // as the score grows instead of repeating the same beep.
+  function noiseHit(start, duration, peak, cutoff, filterType) {
+    var src = ctx.createBufferSource();
+    var filter = ctx.createBiquadFilter();
+    var gain = ctx.createGain();
+    src.buffer = noise;
+    filter.type = filterType || "highpass";
+    filter.frequency.setValueAtTime(cutoff, start);
+    envelope(gain, start, peak, 0.003, duration);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(master);
+    src.start(start);
+    src.stop(start + duration + 0.02);
+  }
+
+  function kick(start) {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(150, start);
+    osc.frequency.exponentialRampToValueAtTime(45, start + 0.12);
+    envelope(gain, start, 0.5, 0.005, 0.22);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start(start);
+    osc.stop(start + 0.24);
+  }
+
+  function snare(start) {
+    noiseHit(start, 0.12, 0.28, 1800, "highpass");
+    tone(180, start, 0.09, 0.12, "triangle");
+  }
+
+  function hat(start, open) {
+    noiseHit(start, open ? 0.22 : 0.055, open ? 0.11 : 0.13, 7000, "highpass");
+  }
+
+  function interval(chord, degree) {
+    return [0, chord.third, 7][degree] || 0;
+  }
+
+  function playStep(count) {
+    var n = Math.max(1, Number(count) || 1);
+    var index = (n - 1) % steps.length;
+    var chord = chords[Math.floor((n - 1) / steps.length) % chords.length];
+    var step = steps[index];
+    var t = ctx.currentTime + 0.015;
+
+    switch (step.inst) {
+      case "kick":
+        kick(t);
+        break;
+      case "snare":
+        snare(t);
+        break;
+      case "hat":
+        hat(t, !!step.open);
+        break;
+      case "bass":
+        tone(chord.root * Math.pow(2, interval(chord, step.degree) / 12), t, 0.26, 0.24, "sawtooth", 520);
+        break;
+      case "lead":
+        tone(chord.root * 4 * Math.pow(2, interval(chord, step.degree) / 12), t, 0.18, 0.16, "square", 3000);
+        break;
+      case "chord":
+        tone(chord.root * 2, t, 0.34, 0.075, "sine");
+        tone(chord.root * 2 * Math.pow(2, chord.third / 12), t, 0.34, 0.075, "sine");
+        tone(chord.root * 2 * Math.pow(2, 7 / 12), t, 0.34, 0.075, "sine");
+        break;
+    }
+  }
+
+  // Golden apples do not increment the score, so they get their own flourish.
+  function golden(t) {
+    [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach(function (freq, i) {
+      tone(freq, t + i * 0.05, 0.2, 0.13, "sine");
+    });
+  }
+
   window.__playAppleMusic = function (count) {
     if (!audio()) return;
-    var t = ctx.currentTime + 0.02;
+    var t = ctx.currentTime + 0.015;
     if (count === "golden") {
-      [0, 4, 7, 12, 16].forEach(function (interval, i) {
-        note(hz(24 + interval), t + i * 0.05, 0.2, 0.14, "sine");
-      });
+      golden(t);
       return;
     }
-    var root = pentatonic[(Math.max(1, Number(count) || 1) - 1) % pentatonic.length];
-    [0, 4, 7, 12].forEach(function (interval, i) {
-      note(hz(root + interval), t + i * 0.055, 0.16, 0.18, "triangle");
-    });
+    playStep(count);
   };
 };
 

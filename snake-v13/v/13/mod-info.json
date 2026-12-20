@@ -14,7 +14,7 @@
     "appleMusic": {
       "displayName": "Apple Music",
       "hasUrl": true,
-      "url": "mods/appleMusic.js",
+      "url": "mods/appleMusic.js?v=apple-song-1",
       "modDescription": {
         "descriptionName": "Apple Music",
         "authors": [
@@ -22,12 +22,12 @@
             "name": "usernam69"
           }
         ],
-        "description": "Plays a short synthesized jingle for every apple eaten. The root note climbs a pentatonic scale as your score grows, and golden apples get a brighter flourish."
+        "description": "Starts silent. Each apple plays the next beat of a looping 16-step drums/bass/lead song through Am-F-C-G; golden apples add a flourish."
       },
       "web": [
         {
           "version": 13,
-          "url": "mods/appleMusic.js"
+          "url": "mods/appleMusic.js?v=apple-song-1"
         }
       ],
       "mobile": {
