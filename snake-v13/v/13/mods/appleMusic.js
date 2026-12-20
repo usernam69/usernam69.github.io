@@ -20,7 +20,7 @@ window.appleMusic.runCodeBefore = function () {
     { root: 98.00, third: 4 }
   ];
 
-  // One instrument per five apples; the beat pattern advances on its own too.
+  // Every five apples adds one more instrument to the mix; the beat runs on its own too.
   var instruments = ["kick", "hat", "snare", "bass", "lead", "chord"];
   var BEAT_MS = 320;
   var stepCount = 0;
@@ -143,15 +143,7 @@ window.appleMusic.runCodeBefore = function () {
     return [0, chord.third, 7][degree] || 0;
   }
 
-  function playStep(stepNumber, appleNumber) {
-    var n = Math.max(1, Number(stepNumber) || 1);
-    var index = (n - 1) % steps.length;
-    var chord = chords[Math.floor((n - 1) / steps.length) % chords.length];
-    var step = steps[index];
-    var inst = instruments[Math.floor((Math.max(1, Number(appleNumber) || 1) - 1) / 5) % instruments.length];
-    var degree = step.degree || 0;
-    var t = ctx.currentTime + 0.015;
-
+  function playInstrument(inst, t, step, chord, degree) {
     switch (inst) {
       case "kick":
         kick(t);
@@ -173,6 +165,22 @@ window.appleMusic.runCodeBefore = function () {
         tone(chord.root * 2 * Math.pow(2, chord.third / 12), t, 0.34, 0.1, "sine");
         tone(chord.root * 2 * Math.pow(2, 7 / 12), t, 0.34, 0.1, "sine");
         break;
+    }
+  }
+
+  function playStep(stepNumber, appleNumber) {
+    var n = Math.max(1, Number(stepNumber) || 1);
+    var index = (n - 1) % steps.length;
+    var chord = chords[Math.floor((n - 1) / steps.length) % chords.length];
+    var step = steps[index];
+    var a = Math.max(1, Number(appleNumber) || 1);
+    var level = Math.floor((a - 1) / 5);
+    var degree = step.degree || 0;
+    var t = ctx.currentTime + 0.015;
+
+    // Every five apples layers one more instrument into the mix.
+    for (var i = 0; i < instruments.length && i <= level; i++) {
+      playInstrument(instruments[i], t, step, chord, degree);
     }
   }
 
