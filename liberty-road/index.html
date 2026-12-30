@@ -779,9 +779,10 @@ const say=t=>{const s=$('say');s.textContent=t;s.classList.remove('on');void s.o
 const mult=()=>G.streak>=10?4:G.streak>=6?3:G.streak>=3?2:1;
 function hud(){
  const h=$('hud');h.hidden=mode==='title';
- if(mode==='world')h.innerHTML=`<div class="tag">${ROAD[S.ch].name} <b>${ROAD[S.ch].when}</b></div><div class="row"><div class="tag">People <b>${met(S.ch)}/${ROAD[S.ch].npc.length}</b> Coins <b>${S.gold}</b></div><button class="ic" data-pg="map">Map</button><button class="ic" data-pg="journal">Journal</button></div>`;
+ if(mode==='world')h.innerHTML=`<div class="tag">${ROAD[S.ch].name} <b>${ROAD[S.ch].when}</b></div><div class="row"><div class="tag">People <b>${met(S.ch)}/${ROAD[S.ch].npc.length}</b> Coins <b>${S.gold}</b></div><button class="ic" data-pg="map">Map</button><button class="ic" data-pg="journal">Journal</button><button class="ic" data-home>Home</button></div>`;
  if(mode==='duel'){const left=G.total-G.done.length,k=kind(),w=k==='duel'?100*left/G.total:100-100*left/G.total;const old=h.querySelector('.foe i')?.style.width;
   h.innerHTML=`<div class="tag" ${isQuiz()?'hidden':''}><span class="hp" role="img" aria-label="${G.hp} of ${ROAD_HP_OF()} hearts">${Array.from({length:ROAD_HP_OF()},(_,i)=>`<i class="${i<G.hp?'on':''}"></i>`).join('')}</span></div><div class="foe">${isQuiz()?label(G):G.ids?'King George III':ROAD[G.ch].foe}: ${left} to go${G.back.length?`, ${G.back.length} to win back`:''}<div><i style="width:${old||w+'%'}"></i></div></div><div class="tag">${fmt(G.score)} <span>Streak ${G.streak}</span><b>x${mult()}</b></div>`;
+  h.insertAdjacentHTML('beforeend','<button class="ic home" data-home>Home</button>');
   const b=h.querySelector('.foe i');void b.offsetWidth;b.style.width=w+'%'}
  $('pad').classList.toggle('on',mode==='world'&&!talk);
 }
@@ -887,7 +888,7 @@ function quizDone(){
 const STAR='<svg viewBox="0 0 11 11"><path d="M5 0h1v2h1v2h4v1h-1v1H9v1H8v2h1v2H8v-1H7V9H4v1H3v1H2V9h1V7H2V6H1V5H0V4h4V2h1z"/></svg>',stars=n=>`<div class="stars" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<span style="padding:0;display:contents">${STAR.replace('<svg','<svg class="'+(i<n?'on':'')+'"')}</span>`).join('')}</div>`;
 function mini(cvs,c,win){const o=[g,W,H,GY,cam,T];cvs.width=176;cvs.height=110;g=cvs.getContext('2d');W=176;H=110;GY=94;cam=[40,30,60,95,130,155,150,20][c];T=1200;scenery(c);if(win){put(person(heroLook(),4),c===7?56:88,95);if(c===7)put(king(0),124,95)}weather(c);[g,W,H,GY,cam,T]=o}
 function page(html){hush();const p=$('page');p.innerHTML=`<div class="pg">${html}</div>`;p.hidden=false;p.scrollTop=0;p.querySelector('h1')?.focus({preventScroll:true})}
-const head=(t,l)=>`<div class="top"><h1 tabindex="-1">${t}</h1><button data-close>${mode==='title'?'Back':'Back to the road'}</button></div>${l?`<p class="lead">${l}</p>`:''}`;
+const head=(t,l)=>`<div class="top"><h1 tabindex="-1">${t}</h1><button data-close>${mode==='title'?'Back':'Back to the road'}</button>${mode==='title'?'':'<button data-home>Home</button>'}</div>${l?`<p class="lead">${l}</p>`:''}`;
 const close=()=>{$('page').hidden=true;$('page').innerHTML='';if(mode==='duel'&&G?.over)enter(G.ch);else if(mode==='title')title()};
 $('page').addEventListener('click',e=>{if(e.target.closest('[data-close]'))close();const s=e.target.closest('[data-stop]');if(s)enter(+s.dataset.stop);if(e.target.closest('[data-weak]'))fight(S.ch,S.weak.length?S.weak:byNeed().slice(0,15))});
 const missList=a=>{const t={};a.forEach(i=>(t[C[i].t]??=[]).push(C[i]));return Object.entries(t).map(([n,v])=>`<h3>${esc(n)}</h3>${v.map(c=>`<div class="miss"><b>${esc(c.n)}</b>${esc(c.e)}</div>`).join('')}`).join('<br>')};
@@ -933,7 +934,7 @@ function fade(){const f=$('flash');f.className='';void f.offsetWidth;f.className
 function tell(then){fade();mode='story';story={at:0,t:0,then};G=null;talk=null;goal=null;keys={};parts=[];$('title').hidden=true;$('page').hidden=true;$('hud').hidden=true;$('pad').classList.remove('on');scene()}
 function scene(){
  const [,h,b]=STORY[story.at],end=story.at===STORY.length-1;story.t=performance.now();play(end?'coin':'talk');
- panel(`<div class="in"><h2 tabindex="-1">${h}</h2><p class="body">${b}</p><div class="row"><button class="go" id="sn">${end?'Begin':'Next'}</button>${story.at?'<button id="sb">Back</button>':''}${end?'':'<button id="sk">Skip story</button>'}<span>${story.at+1} of ${STORY.length}</span>${voBtn()}</div>${end?'<p class="kind" style="margin-top:10px">Some people you meet were real. Their words here are written for the game.</p>':''}</div>`,'story');voice('story',b);
+ panel(`<div class="in"><h2 tabindex="-1">${h}</h2><p class="body">${b}</p><div class="row"><button class="go" id="sn">${end?'Begin':'Next'}</button>${story.at?'<button id="sb">Back</button>':''}${end?'':'<button id="sk">Skip story</button>'}<button data-home>Home</button><span>${story.at+1} of ${STORY.length}</span>${voBtn()}</div>${end?'<p class="kind" style="margin-top:10px">Some people you meet were real. Their words here are written for the game.</p>':''}</div>`,'story');voice('story',b);
  const done=()=>{S.seen=true;save();panel('');story.then()};
  $('sn').onclick=()=>{if(end)return done();story.at++;scene()};
  if($('sb'))$('sb').onclick=()=>{story.at--;scene()};
@@ -953,7 +954,9 @@ function title(){$('diffs').innerHTML=diffBtns();mode='title';G=null;talk=null;p
  const n=new Date(),d=Math.round((new Date(2027,0,5)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
  $('when').textContent=(d>1?`Your test is Tuesday, January 5. ${d} days to go.`:d===1?'Your test is tomorrow. Good luck!':d===0?'Test day. Good luck!':'Walk the road from 1754 to 1783.');
  $('begin').textContent=S.run?`Keep going: ${label(S.run)}`:S.done>7?'Walk the road again':S.done||Object.keys(S.heard).length?`Continue: ${ROAD[S.ch].name}`:'Start your journey'}
-const start=()=>{if(S.run){mode='title';$('title').hidden=true;G=S.run;openFight()}else if(S.done>7){title();PAGES.map()}else enter(S.ch)};
+// Home goes to the title screen; a quiz or challenge in progress stays saved
+let homeX=0;document.addEventListener('click',e=>{if(!e.target.closest('[data-home]'))return;homeX=mode==='world'?hero.x:0;keys={};title()});
+const start=()=>{if(S.run){mode='title';$('title').hidden=true;G=S.run;openFight()}else if(S.done>7){title();PAGES.map()}else{enter(S.ch,homeX);homeX=0}};
 $('begin').onclick=()=>{play('coin');if(!S.seen)tell(start);else start()};
 $('tstory').onclick=()=>tell(title);
 let armed=0,armedB=null;const disarm=()=>{clearTimeout(armed);armed=0;if(armedB)armedB.textContent='Reset game';armedB=null};
