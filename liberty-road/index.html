@@ -710,7 +710,7 @@ function quizCards(c,i){const t=ROAD[c].npc[i][3];return shuf(t.flatMap(id=>{con
 
 // ---- saved progress ----
 const KEY='libertyroad1';
-let S={done:0,ch:0,st:{},talk:{},heard:{},quiz:{},read:{},coins:{},gold:0,xp:0,m:{},weak:[],tot:[0,0],best:{},test:null,essay:{},tick:{},snd:true,vo:true,mus:true,diff:'medium',run:null,seen:false};
+let S={done:0,ch:0,st:{},talk:{},heard:{},quiz:{},read:{},coins:{},spies:{},gold:0,xp:0,m:{},weak:[],tot:[0,0],best:{},test:null,essay:{},tick:{},snd:true,vo:true,mus:true,diff:'medium',run:null,seen:false};
 const FRESH=JSON.stringify(S);
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const RENAMED={"0-Clara": "0-George Washington", "0-Will the woodsman": "0-Daniel Boone", "1-Mrs. Harlow": "1-Benjamin Franklin", "1-Peter": "1-James Otis", "1-Ellen from Virginia": "1-Patrick Henry", "2-Private Hobbs": "2-Captain Thomas Preston", "2-Abby the printer": "2-Paul Revere", "3-Gus the barrel maker": "3-Samuel Adams", "4-Clerk Oliver": "4-John Adams", "4-Kit the drummer": "4-John Hancock", "4-Caleb the recruit": "4-George Washington", "4-Farmer Ames": "4-Paul Revere", "5-Jack the sailor": "5-Benjamin Franklin", "5-May the bookseller": "5-Thomas Paine", "5-Clerk Webb": "5-Thomas Jefferson", "6-Marie": "6-Marquis de Lafayette", "7-Mack the gunner": "7-General Cornwallis", "7-Lucy the messenger": "7-Benjamin Franklin"};
@@ -909,6 +909,7 @@ function deck(c){const r=ROAD[c],t=[...new Set(r.npc.flatMap(n=>n[3]))].filter(i
  return shuf(d)}
 function fight(c,ids){const q=(ids?shuf(ids):deck(c)).map(card);G={ch:c,ids:ids||null,q,done:[],total:q.length,score:0,streak:0,best:0,right:0,tries:0,first:0,seen:[],miss:[],back:[],hp:ROAD_HP_OF()};S.run=G;save();openFight()}
 function quiz(c,i){const q=quizCards(c,i);G={ch:c,npc:i,ids:null,q,done:[],total:q.length,score:0,streak:0,best:0,right:0,tries:0,first:0,seen:[],miss:[],back:[],hp:ROAD_HP_OF()};S.run=G;save();openFight()}
+const SPIES=3,spiesLeft=c=>SPIES-(S.spies[c]||0),spyNote=()=>`You have ${S.gold} coins. Spies left here: ${spiesLeft(G.ch)} of ${SPIES}.`;
 const isQuiz=()=>G.npc!==undefined,kind=()=>isQuiz()?'quiz':G.ids?'duel':ROAD[G.ch].k,label=x=>x.npc!==undefined?`Quiz from ${the(ROAD[x.ch].npc[x.npc][0])}`:x.ids?'practice round':ROAD[x.ch].foe;
 function openFight(){mode='duel';talk=null;goal=null;A={};parts=[];$('title').hidden=true;$('page').hidden=true;$('hud').innerHTML='';hud();say(isQuiz()?'Quiz time!':G.ids?'Practice round':ROAD[G.ch].foe);ask()}
 const KIND={m:'Multiple choice',t:'True or false',f:'Fill in the blank',x:'Find the match',s:'Sort it',o:'Put it in order'};
@@ -922,14 +923,14 @@ function ask(){
  if(ty==='x'){cur.a=q[2];o=shuf([q[2],...shuf(MATCH.filter(m=>m[2]===q[3]&&m[0]!==q[2]).map(m=>m[0])).slice(0,5)]);cls='three crates'}
  if(ty==='s')o=q[2],cur.a=q[2][q[3]],cls=o.length===3?'three':'';if(ty==='o')o=shuf([q[2],q[3]]),cur.a=q[2];if(ty==='f')cur.a=q[2][0],cur.acc=q[2];
  const [l1,l2]=q[1].split('\n'),spy=ty==='f'||o.length>2;
- panel(`<div class="in"><p class="kind">${KIND[ty]}${G.back.includes(c.id)?'. You missed this one, so win it back!':''}${l2?'. '+esc(l1):''}</p><h2 class="q" tabindex="-1">${esc(l2||q[1]).replace('___','<span aria-label="blank">_______</span>')}</h2>${ty==='f'?`<form id="fill"><input id="ans" aria-label="Your answer" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go">Check</button><button type="button" id="idk">I don't know</button></form><p id="clue" hidden></p>`:`<div class="opts ${cls}">${o.map((t,i)=>`<button data-o="${esc(t)}" class="${ty==='x'?'crate':''}"><kbd>${i+1}</kbd><span>${esc(t)}</span></button>`).join('')}</div>`}<div class="aid">${spy?`<button class="gold" id="spy" ${S.gold<5?'disabled':''}>Hire a spy (5 coins)</button><span>${ty==='f'?'Gives you a clue.':'Crosses out wrong answers.'} You have ${S.gold}.</span>`:''}<button id="quit">Leave</button></div><div id="fbw" aria-live="polite"></div></div>`,'ask');
+ panel(`<div class="in"><p class="kind">${KIND[ty]}${G.back.includes(c.id)?'. You missed this one, so win it back!':''}${l2?'. '+esc(l1):''}</p><h2 class="q" tabindex="-1">${esc(l2||q[1]).replace('___','<span aria-label="blank">_______</span>')}</h2>${ty==='f'?`<form id="fill"><input id="ans" aria-label="Your answer" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go">Check</button><button type="button" id="idk">I don't know</button></form><p id="clue" hidden></p>`:`<div class="opts ${cls}">${o.map((t,i)=>`<button data-o="${esc(t)}" class="${ty==='x'?'crate':''}"><kbd>${i+1}</kbd><span>${esc(t)}</span></button>`).join('')}</div>`}<div class="aid">${spy?`<button class="gold" id="spy" ${S.gold<5||!spiesLeft(G.ch)?'disabled':''}>Hire a spy (5 coins)</button><span>${ty==='f'?'Gives you a clue.':'Crosses out wrong answers.'} ${spyNote()}</span>`:''}<button id="quit">Leave</button></div><div id="fbw" aria-live="polite"></div></div>`,'ask');
  if(ty==='f'&&!touch.matches)$('ans').focus({preventScroll:true});else $('panel').querySelector('h2').focus({preventScroll:true});
 }
 $('panel').addEventListener('click',e=>{
  if(mode!=='duel')return;const b=e.target.closest('[data-o]');if(b)return answer(b.dataset.o,b);
  if(e.target.id==='idk')answer('');
  if(e.target.id==='quit'){if(e.target.dataset.sure)enter(G.ch,isQuiz()?npcX(G.ch,G.npc)-20:0);else{e.target.dataset.sure=1;e.target.textContent='Leave and lose this round?'}}
- if(e.target.id==='spy'&&S.gold>=5&&!cur.aid){S.gold-=5;cur.aid=1;save();play('coin');e.target.disabled=true;e.target.nextElementSibling.textContent=`You have ${S.gold} left.`;
+ if(e.target.id==='spy'&&S.gold>=5&&spiesLeft(G.ch)&&!cur.aid){S.gold-=5;S.spies[G.ch]=(S.spies[G.ch]||0)+1;cur.aid=1;save();play('coin');e.target.disabled=true;e.target.nextElementSibling.textContent=spyNote();
   if(cur.ty==='f'){$('clue').hidden=false;$('clue').textContent=/\d/.test(cur.a)?`It ends with ${cur.a.slice(-1)}.`:`It starts with ${cur.a[0].toUpperCase()} and has ${cur.a.replace(/ /g,'').length} letters.`;$('ans').focus()}
   else{const w=shuf([...$('panel').querySelectorAll('[data-o]')].filter(b=>b.dataset.o!==cur.a));w.slice(0,w.length>3?3:w.length-1).forEach(b=>{b.disabled=true;b.classList.add('gone')})}}
 });
@@ -955,7 +956,7 @@ function answer(v,el){
 $('panel').addEventListener('focusin',()=>{});
 function finish(){
  cur=null;if(isQuiz())return quizDone();const c=G.ch,a=Math.round(100*G.right/G.tries),st=a>=90?3:a>=70?2:1,first=!G.ids&&S.done<=c;G.over=1;S.run=null;
- if(!G.ids){S.st[c]=Math.max(S.st[c]||0,st);S.done=Math.max(S.done,c+1);S.best[c]=Math.max(S.best[c]||0,G.score)}save();hud();play('win');say(G.ids?'Well done!':c===7?'You won the war!':'Victory!');
+ if(!G.ids){delete S.spies[c];S.st[c]=Math.max(S.st[c]||0,st);S.done=Math.max(S.done,c+1);S.best[c]=Math.max(S.best[c]||0,G.score)}save();hud();play('win');say(G.ids?'Well done!':c===7?'You won the war!':'Victory!');
  panel(`<div class="act"><b>${G.ids?'You won them all back.':ROAD[c].foe+(ROAD[c].k==='duel'?' is beaten!':': done!')}</b><button class="go" id="res">See your results</button></div>`,'won');$('res').onclick=()=>result(a,st,first);$('res').focus({preventScroll:true});
 }
 
