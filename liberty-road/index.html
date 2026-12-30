@@ -105,13 +105,17 @@ textarea{width:100%;min-height:110px;border:4px solid var(--ink);padding:11px;fo
 #title .row{animation:pop .5s .25s backwards}#begin{animation:beat 1.8s 1s infinite}@keyframes beat{50%{transform:scale(1.05)}}
 .stops li{animation:pop .4s backwards}.stops li:nth-child(2n){animation-delay:.08s}.stops li:nth-child(3n){animation-delay:.16s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button{transition:background-color .25s,color .25s!important}}
+.pnames{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0}.pnames label{display:grid;gap:6px;font-weight:700;border-left:8px solid;padding-left:10px}.pnames input{width:100%}
+.lanes{display:grid;gap:8px;margin-bottom:16px}.lane{display:grid;grid-template-columns:90px 1fr 40px;gap:10px;align-items:center;padding:4px 8px;border:4px solid transparent}.lane.now{border-color:var(--ink);background:#fff}.lane b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{position:relative;height:56px;margin-right:42px;border-bottom:6px solid #62a84a}.track canvas{position:absolute;bottom:0;height:56px;image-rendering:pixelated;transition:left .5s steps(6)}
+.turn{color:#fff;font:700 22px "Pixelify Sans",monospace;padding:10px 14px;margin-bottom:12px}.scores{list-style:none;padding:0;font-size:21px;line-height:1.8}
 </style></head><body>
 <div id="app">
 <div id="view"><canvas id="cv" role="img" aria-label="The game world"></canvas><div id="flash"></div>
 <div id="hud" hidden></div>
 <div id="say" class="px" aria-live="polite"></div>
 <div id="pad"><div class="row"><button id="pl" aria-label="Walk left"><svg viewBox="0 0 12 12"><path d="M9 1v10H7v-1H6V9H5V8H4V7H3V5h1V4h1V3h1V2h1V1z" fill="#1d1a2f"/></svg></button><button id="pr" aria-label="Walk right"><svg viewBox="0 0 12 12"><path d="M3 1v10h2v-1h1V9h1V8h1V7h1V5H8V4H7V3H6V2H5V1z" fill="#1d1a2f"/></svg></button></div><button id="pj" aria-label="Jump"><svg viewBox="0 0 12 12"><path d="M1 9h10V7h-1V6H9V5H8V4H7V3H5v1H4v1H3v1H2v1H1z" fill="#1d1a2f"/></svg></button></div>
-<div id="title"><h1>Liberty Road</h1><p id="when"></p><div id="diffs"></div><div class="row"><button class="go" id="begin">Start your journey</button></div><div class="row"><button id="tstory">Story</button><button id="tmap">Map</button><button id="tjour">Journal</button><button id="tsch">Schoolhouse</button><button class="snd"></button><button class="mus">Music on</button><button class="voc">Voices on</button><button id="reset">Reset game</button></div></div>
+<div id="title"><h1>Liberty Road</h1><p id="when"></p><div id="diffs"></div><div class="row"><button class="go" id="begin">Start your journey</button></div><div class="row"><button id="tparty">Play with friends</button><button id="tstory">Story</button><button id="tmap">Map</button><button id="tjour">Journal</button><button id="tsch">Schoolhouse</button><button class="snd"></button><button class="mus">Music on</button><button class="voc">Voices on</button><button id="reset">Reset game</button></div></div>
 </div>
 <div id="panel" hidden></div>
 </div>
@@ -910,7 +914,7 @@ function newTest(){const pool=shuf(IDS),q=[];for(let n=0;n<20;n++){const ty='mtf
 const tally=i=>{const a=[...$('kp-'+i).querySelectorAll('input')],n=a.filter(b=>b.checked).length;$('ty-'+i).textContent=`You covered ${n} of ${a.length}.`};
 $('page').addEventListener('input',e=>{const el=e.target;if(el.id.startsWith('es-'))S.essay[el.id.slice(3)]=el.value;else if(el.type==='checkbox'){S.tick[el.id]=el.checked;tally(el.id.split('-')[1])}else if(el.id.startsWith('t-')&&S.test){S.test.a[el.dataset.i??'w']=el.value;if($('ti')){delete $('ti').dataset.sure;$('ti').textContent='Turn it in';$('bl').textContent=''}}save()});
 $('page').addEventListener('click',e=>{const b=e.target.closest('[data-kp]');if(b){const u=$('kp-'+b.dataset.kp);u.hidden=!u.hidden;b.textContent=u.hidden?'Show key points':'Hide key points';if(!u.hidden)tally(b.dataset.kp)}});
-$('page').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()});
+$('page').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.id!=='pans')e.preventDefault()});
 $('page').addEventListener('submit',e=>{e.preventDefault();const t=S.test,b=$('ti');if(!t||!b)return;const left=t.q.map((_,i)=>i+1).filter(i=>!(t.a[i-1]||'').trim());
  if(left.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Turn it in anyway';$('bl').textContent=`You left ${left.length===1?'question':'questions'} ${left.join(', ')} blank.`;return}
  const res=t.q.map((q,i)=>{const x=C[q.id].q[q.v],a=t.a[i]||'';return !!a.trim()&&(x[0]==='f'?check(a,x[2])>0:a===keyOf(x))});t.q.forEach((q,i)=>{learn(q.id,res[i],true);S.weak=S.weak.filter(w=>w!==q.id);if(!res[i])S.weak.push(q.id)});
@@ -976,6 +980,55 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.code==='ShiftLeft')keys.s=0;const k=KEYS[e.key];if(k)keys[k]=0});addEventListener('blur',()=>keys={});
 for(const[id,k]of[['pl','l'],['pr','r'],['pj','j']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,()=>keys[k]=0);b.addEventListener('contextmenu',e=>e.preventDefault())}
 cv.addEventListener('click',e=>{if(mode!=='world'||talk||$('panel').dataset.k!=='act')return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W+cam,c=S.ch,i=ROAD[c].npc.findIndex((n,i)=>Math.abs(npcX(c,i)-x)<18);goal=i>=0?{x:npcX(c,i)-20,f:()=>speak(i)}:{x:Math.max(16,Math.min(GATE-18,x)),f:null}});
+
+// ---- multiplayer: a race for 2 to 4 players sharing one screen ----
+const PCOL=['#2b4fa8','#c4643a','#2f7a4f','#8a4f8f'],GOAL=8;let P=null,pNames=['','','',''],pCount=2;
+const pLook=i=>({coat:PCOL[i],vest:'#e9c46a',hat:i%2?'bonnet':'tri',hair:['#3a2420','#b5651d','#2a1c18','#d9a441'][i]});
+const pDeck=()=>shuf(IDS).map(id=>{const vs=C[id].q.map((_,v)=>v);return{id,v:vs[Math.random()*vs.length|0]}});
+function pSetup(){P=null;
+ page(head('Play with friends',`Share one screen and take turns. A right answer moves you one step. Miss it, and the next player can steal the step. First to ${GOAL} steps wins.`)+
+ `<div class="row" role="group" aria-label="How many players">${[2,3,4].map(n=>`<button data-pn="${n}" aria-pressed="${n===pCount}" class="${n===pCount?'go':''}">${n} players</button>`).join('')}</div>
+ <div class="pnames">${Array.from({length:pCount},(_,i)=>`<label style="border-color:${PCOL[i]}">Player ${i+1}<input class="ln" data-name="${i}" maxlength="12" value="${esc(pNames[i])}" placeholder="Name" autocomplete="off"></label>`).join('')}</div>
+ <div class="row"><button class="go" id="pgo">Start the race</button></div>`)}
+function pStart(){P={p:Array.from({length:pCount},(_,i)=>({name:pNames[i].trim()||`Player ${i+1}`,steps:0,right:0,tries:0,i})),deck:pDeck(),turn:0,who:0,tried:[],miss:[]};pAsk()}
+function pAsk(){
+ if(!P.deck.length)P.deck=pDeck();
+ const c=P.deck[0],x=C[c.id],q=x.q[c.v],ty=q[0],steal=P.tried.length,me=P.p[P.who];
+ const o=ty==='m'?(P.o??=shuf(q.slice(2))):ty==='t'?['True','False']:null;P.key=ty==='f'?cap(q[2][0]):keyOf(q);P.done=false;
+ page(`<div class="top"><h1 tabindex="-1">Race to ${GOAL}</h1><button id="pend">End race</button></div>
+ <div class="lanes">${P.p.map(p=>`<div class="lane${p===me?' now':''}"><b style="color:${PCOL[p.i]}">${esc(p.name)}</b><div class="track"><canvas data-run="${p.i}" style="left:${p.steps/GOAL*100}%" aria-hidden="true"></canvas></div><span>${p.steps}/${GOAL}</span></div>`).join('')}</div>
+ <p class="turn" style="background:${PCOL[me.i]}">${steal?`${esc(me.name)}, you can steal this one!`:`${esc(me.name)}, your turn`}</p>
+ <p class="kind">${KIND[ty]}</p><h2 class="q">${esc(q[1]).replace('___','_______')}</h2>
+ ${o?`<div class="opts${ty==='t'?' tf':''}">${o.map((a,i)=>`<button data-pa="${esc(a)}"><kbd>${i+1}</kbd><span>${esc(a)}</span></button>`).join('')}</div>`:`<form id="pfill" class="row"><input class="ln" id="pans" aria-label="Your answer" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go">Check</button><button type="button" data-pa="">I don't know</button></form>`}
+ <div id="pfb" aria-live="polite"></div>`);
+ $('page').querySelectorAll('[data-run]').forEach(cv=>{const s=person(pLook(+cv.dataset.run));cv.width=s.c.width;cv.height=s.c.height;cv.getContext('2d').drawImage(s.c,0,0)});
+ ($('pans')||$('page').querySelector('h1')).focus({preventScroll:true})}
+function pAnswer(v){
+ if(!P||P.done)return;P.done=true;
+ const c=P.deck[0],x=C[c.id],q=x.q[c.v],me=P.p[P.who],ok=q[0]==='f'?check(v,q[2])>0:v===P.key;
+ me.tries++;play(ok?'ok':'no');let msg,over=true;
+ if(ok){me.right++;me.steps++;msg=`Correct! ${esc(me.name)} moves up a step.`}
+ else{P.tried.push(P.who);if(!P.miss.includes(c.id))P.miss.push(c.id);
+  if(P.tried.length<P.p.length){over=false;msg=`Not quite. ${esc(P.p[(P.who+1)%P.p.length].name)} can steal it.`}
+  else msg=`Nobody got it. The answer is: ${esc(P.key)}. It will come back.`}
+ $('page').querySelectorAll('[data-pa],#pans,#pfill button').forEach(b=>{b.disabled=true;if(over&&b.dataset.pa===P.key)b.classList.add('right');else if(b.dataset.pa===v&&v&&!ok)b.classList.add('wrong')});
+ const cv=$('page').querySelector(`[data-run="${me.i}"]`);cv.style.left=me.steps/GOAL*100+'%';cv.closest('.lane').querySelector('span').textContent=`${me.steps}/${GOAL}`;
+ $('pfb').innerHTML=`<div class="fb ${ok?'y':'n'}"><b>${msg}</b>${over?`<span>${esc(x.e)}</span>`:''}<button class="go" id="pnx">Next</button></div>`;
+ P.next=()=>{if(me.steps>=GOAL)return pWin(me);
+  if(over){P.deck.shift();P.o=null;if(!ok)P.deck.splice(3,0,{id:c.id,v:c.v});P.tried=[];P.turn=(P.turn+1)%P.p.length;P.who=P.turn}
+  else P.who=(P.who+1)%P.p.length;pAsk()};
+ $('pnx').focus()}
+function pWin(w){play('win');
+ page(`<div class="top"><h1 tabindex="-1">${w?`${esc(w.name)} wins!`:'Race over'}</h1><button data-close>Back</button></div>
+ <ul class="scores">${[...P.p].sort((a,b)=>b.steps-a.steps).map(p=>`<li><b style="color:${PCOL[p.i]}">${esc(p.name)}</b> ${p.steps} steps, ${p.tries?Math.round(100*p.right/p.tries)+'% right':'no turns yet'}</li>`).join('')}</ul>
+ ${P.miss.length?`<h2>Review these before the test</h2><ul>${P.miss.map(id=>`<li><b>${esc(C[id].n)}.</b> ${esc(C[id].e)}</li>`).join('')}</ul>`:'<p class="lead">Nobody missed a question!</p>'}
+ <div class="row"><button class="go" id="pgo">Race again</button><button id="pnew">Change players</button></div>`)}
+$('page').addEventListener('input',e=>{if(e.target.dataset.name)pNames[+e.target.dataset.name]=e.target.value});
+$('page').addEventListener('submit',e=>{if(e.target.id!=='pfill')return;e.preventDefault();e.stopImmediatePropagation();if($('pans').value.trim())pAnswer($('pans').value)},true);
+$('page').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.pn){pCount=+t.dataset.pn;pSetup()}else if(t.id==='pgo')pStart();else if(t.id==='pnew')pSetup();else if(t.dataset.pa!==undefined)pAnswer(t.dataset.pa);else if(t.id==='pnx')P.next();else if(t.id==='pend')pWin(null)});
+addEventListener('keydown',e=>{if($('page').hidden||!P||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const b=$('page').querySelectorAll('[data-pa]')[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}});
+$('tparty').onclick=()=>pSetup();
 
 const boot=d=>{title();if(d?.on==='world'&&S.seen)enter(S.ch);else if(d?.on==='duel'&&S.seen&&S.run){G=S.run;openFight()}};
 requestAnimationFrame(frame);
