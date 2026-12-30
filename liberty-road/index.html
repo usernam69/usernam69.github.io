@@ -638,26 +638,26 @@ const ROAD=[
    ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'I\'ve been in London, speaking up for the colonies. Something finally changed.',['repeal', 'quarter']],
    ['James Otis',{coat:'#3f5a4a',vest:'#fff',hat:'tri',hair:'#8a4b22'},'I said something, and now the whole town repeats it.',['otis', 'sugar', 'stamp']],
    ['Patrick Henry',{coat:'#8e2f3f',vest:'#fff',hat:'none',hair:'#7a4a2a'},'I\'m from Virginia, and I have something loud to say.',['henry', 'boycott', 'town']]]},
- {when:'1770',name:'A street in Boston',k:'press',foe:'Fix the front page',extra:['o4-5','o5-6','m16','m17'],
-  tale:'Rumors about the Boston Massacre are everywhere. Each right answer prints one true line. Each miss spills ink on the page.',gift:'a blue Patriot coat',
+ {when:'1770',name:'A street in Boston',k:'duel',foe:'King George III',extra:['o4-5','o5-6','m16','m17'],
+  tale:'King George III blocks the road with a new order. Answer his questions to get past.',gift:'a blue Patriot coat',
   npc:[
    ['Captain Thomas Preston',{coat:'#d63a2a',vest:'#fff',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'I am the British officer from that night. I\'ll tell you what I did.',['preston', 'massacre', 'deaths', 'o3-5']],
    ['Paul Revere',{coat:'#4a5a7a',vest:'#e9dcc0',hat:'tri',hair:'#3a2420'},'I engrave pictures of the news. What you show people can change what they believe.',['propaganda', 'massword', 'o4-5', 'o5-6']]]},
- {when:'1773 to 1774',name:'Boston Harbor',k:'toss',foe:'Dump the tea',extra:['m18','m19','m14','m13','m4','m3','m11'],
-  tale:'It is the night of December 16, 1773. Climb aboard the Dartmouth. Every right answer sends a crate of tea into the water.',
+ {when:'1773 to 1774',name:'Boston Harbor',k:'duel',foe:'King George III',extra:['m18','m19','m14','m13','m4','m3','m11'],
+  tale:'King George III blocks the road with a new order. Answer his questions to get past.',
   npc:[
    ['Samuel Adams',{coat:'#7a2f3a',vest:'#e9dcc0',hat:'none',hair:'#c9c5d8'},'Every secret group needs leaders. I\'m one of them.',['sons', 'sadams', 'o4-6']],
    ['Paul Revere',{coat:'#4a5a7a',vest:'#e9dcc0',hat:'tri',hair:'#3a2420'},'I was close to what happened in the harbor. Listen.',['dartmouth', 'teaparty', 'o5-7']],
    ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'Britain is answering the tea with new laws.',['intol', 'o6-7']]]},
- {when:'1774 to 1775',name:'The road to Concord',k:'ride',foe:'The midnight ride',extra:['s2-1','s2-2','o7-8','m6'],
-  tale:'The British are marching to Concord. Jump on your horse and warn everyone. Each miss lets the redcoats catch up.',gift:'gold trim for your hat',
+ {when:'1774 to 1775',name:'The road to Concord',k:'duel',foe:'King George III',extra:['s2-1','s2-2','o7-8','m6'],
+  tale:'King George III blocks the road with a new order. Answer his questions to get past.',gift:'gold trim for your hat',
   npc:[
    ['Patrick Henry',{coat:'#8e2f3f',vest:'#fff',hat:'none',hair:'#7a4a2a'},'Leaders from the colonies are meeting. Here is why.',['first', 'rights', 'o6-7']],
    ['George Washington',{coat:'#2b4fa8',vest:'#e9c46a',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'Congress just gave me a very big job.',['second', 'wash', 'o7-8']],
    ['Paul Revere',{coat:'#4a5a7a',vest:'#e9dcc0',hat:'tri',hair:'#3a2420'},'My horse is waiting, but you should hear this first.',['revere', 'shot', 'o6-8']],
    ['Samuel Adams',{coat:'#7a2f3a',vest:'#e9dcc0',hat:'none',hair:'#c9c5d8'},'We told the king our concerns. Listen to what he did.',['george']]]},
- {when:'1776',name:'Independence',k:'sign',foe:'Write the Declaration',extra:['o8-9','m2','m7','m23'],
-  tale:'The colonies are ready to break away from Britain. Each right answer adds a line to the Declaration of Independence.',
+ {when:'1776',name:'Independence',k:'duel',foe:'King George III',extra:['o8-9','m2','m7','m23'],
+  tale:'King George III blocks the road with a new order. Answer his questions to get past.',
   npc:[
    ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'My bags are packed. Congress is sending me on an important trip.',['franklin', 'o8-9']],
    ['Thomas Paine',{coat:'#5a5a3a',vest:'#fff',hat:'none',hair:'#5b3521'},'I wrote a little pamphlet that everyone is talking about.',['paine', 'sense', 'goal', 'o7-9']],
@@ -778,7 +778,7 @@ function world(dt){
  for(let i=0;i<Math.floor((GATE-190)/75);i++){if(got.includes(i))continue;const x=163+i*75,y=i%3===1?48:i%3===2?40:14;put(coinS(Math.floor(last/110+i)%6),x-cam,GY-y);if(Math.abs(x-hero.x)<10&&Math.abs(y-14-hero.y)<17){got.push(i);S.gold++;S.xp+=10;save();play('coin');burst(x-cam,GY-y,['#ffc83d','#fff'],8,1);if(!calm.matches)floats.push({x,y:GY-y-8,s:'+1 coin',l:800});hud()}}
  // the challenge at the end of the road
  const gx=GATE-cam+26,r=ROAD[c];R('#5a3820',gx-34,GY-34,3,34);R(INK,gx-52,GY-46,38,17);R(S.done>c?'#2f9a5f':'#ffc83d',gx-51,GY-45,36,15);R(INK,gx-44,GY-39,16,3);R(INK,gx-28,GY-41,3,7);R(INK,gx-25,GY-39,3,3);
- if(c===7)put(king(1),gx+14,GY+1);else if(r.look)put(person(r.look),gx+12,GY+1,1);else if(r.k==='ride')put(horse({coat:'#2b4fa8'},'#8a4b22',0,0),gx+22,GY+1,1);else if(r.k==='toss')for(const[a,b]of[[4,0],[20,0],[12,12]])put(crateS(),gx+a,GY-b);else paper(gx-2,GY-50,34,44,.4,r.k);
+ if(r.foe==='King George III')put(king(1),gx+14,GY+1);else if(r.look)put(person(r.look),gx+12,GY+1,1);else if(r.k==='ride')put(horse({coat:'#2b4fa8'},'#8a4b22',0,0),gx+22,GY+1,1);else if(r.k==='toss')for(const[a,b]of[[4,0],[20,0],[12,12]])put(crateS(),gx+a,GY-b);else paper(gx-2,GY-50,34,44,.4,r.k);
  r.npc.forEach((n,i)=>{const x=npcX(c,i)-cam,chat=talk&&talk.i===i,near=!talk&&Math.abs(npcX(c,i)-hero.x)<70,k=who(c,i),flip=hero.x<npcX(c,i),hop=S.quiz[k]&&near&&T?Math.abs(Math.sin(T/170))*6:Math.floor(T/600+i)%2,pose=chat?(Math.floor(T/200)%3?0:4):near&&!S.quiz[k]&&T&&Math.floor(T/240)%2?4:0;put(person(n[1],pose),x,GY+1-hop,flip);if(x<-30||x>W+30)return;eyes(n[1],x,GY+1-hop,flip,i);const y=GY-55;
   if(chat){R(INK,x-11,y-2,23,12);R('#fff',x-10,y-1,21,10);R(INK,x-2,y+10,4,2);for(let d=0;d<3;d++)R(INK,x-6+d*5,y+3-(Math.floor(T/160)%3===d?2:0),3,3);return}
   if(S.quiz[k]){R(INK,x-6,y,13,12);R('#2f9a5f',x-5,y+1,11,10);R('#fff',x-3,y+5,2,2);R('#fff',x-2,y+7,2,2);R('#fff',x,y+5,2,2);R('#fff',x+2,y+3,2,2)}
@@ -882,8 +882,8 @@ const card=id=>({id,v:Math.random()*C[id].q.length|0});
 function deck(c){const r=ROAD[c],t=[...new Set(r.npc.flatMap(n=>n[3]))].filter(i=>bankSet.has(i));let d=[...t,...r.extra];
  if(c===3){const m=new Set(r.extra.map(topicOf));d=[...t.filter(i=>!m.has(i)),...r.extra]}
  if(c===7){const w=S.weak.filter(i=>!d.includes(i)).slice(0,11);d=[...d,...w];for(const i of byNeed()){if(d.length>=20)break;if(!d.includes(i))d.push(i)}}
- return shuf(d)}
-function fight(c,ids){const q=(ids?shuf(ids):deck(c)).map(card);G={ch:c,ids:ids||null,q,done:[],total:q.length,score:0,streak:0,best:0,right:0,tries:0,first:0,seen:[],miss:[],back:[],hp:ROAD_HP_OF()};S.run=G;save();openFight()}
+ return shuf(d.flatMap(id=>C[id].q.map((_,v)=>({id,v}))))}
+function fight(c,ids){const q=ids?shuf(ids).map(card):deck(c);G={ch:c,ids:ids||null,q,done:[],total:q.length,score:0,streak:0,best:0,right:0,tries:0,first:0,seen:[],miss:[],back:[],hp:ROAD_HP_OF()};S.run=G;save();openFight()}
 function quiz(c,i){const q=quizCards(c,i);G={ch:c,npc:i,ids:null,q,done:[],total:q.length,score:0,streak:0,best:0,right:0,tries:0,first:0,seen:[],miss:[],back:[],hp:ROAD_HP_OF()};S.run=G;save();openFight()}
 const SPIES=3,spiesLeft=c=>SPIES-(S.spies[c]||0),spyNote=()=>`You have ${S.gold} coins. Spies left here: ${spiesLeft(G.ch)} of ${SPIES}.`;
 const isQuiz=()=>G.npc!==undefined,kind=()=>isQuiz()?'quiz':G.ids?'duel':ROAD[G.ch].k,label=x=>x.npc!==undefined?`Quiz from ${the(ROAD[x.ch].npc[x.npc][0])}`:x.ids?'practice round':ROAD[x.ch].foe;
@@ -913,8 +913,8 @@ $('panel').addEventListener('click',e=>{
 $('panel').addEventListener('submit',e=>{e.preventDefault();if($('ans').value.trim())answer($('ans').value)});
 function answer(v,el){
  if(busy||!cur)return;busy=true;const {c,ty}=cur,x=C[c.id],r=ty==='f'?check(v,cur.acc):+(v===cur.a),ok=r>0,k=kind(),now=performance.now();
- G.tries++;S.tot[1]++;const f1=!G.seen.includes(c.id);if(f1)G.seen.push(c.id);G.q.shift();let msg,set=0;
- if(ok){G.right++;S.tot[0]++;G.streak++;G.best=Math.max(G.best,G.streak);const gain=100*mult();G.score+=gain;S.xp+=gain;learn(c.id,true,f1&&!cur.aid);G.back=G.back.filter(i=>i!==c.id);G.done.push(c.id);if(f1){G.first++;S.weak=S.weak.filter(i=>i!==c.id)}
+ G.tries++;S.tot[1]++;const sk=c.id+'#'+c.v,id1=!G.seen.some(s=>s.split('#')[0]===c.id),f1=!G.seen.includes(sk);if(f1)G.seen.push(sk);G.q.shift();let msg,set=0;
+ if(ok){G.right++;S.tot[0]++;G.streak++;G.best=Math.max(G.best,G.streak);const gain=100*mult();G.score+=gain;S.xp+=gain;learn(c.id,true,id1&&!cur.aid);G.back=G.back.filter(i=>i!==c.id);G.done.push(c.id);if(f1){G.first++;if(!G.miss.includes(c.id))S.weak=S.weak.filter(i=>i!==c.id)}
   msg='+'+gain;if([3,6,10].includes(G.streak))msg=`${G.streak} in a row! x${mult()}`;if(G.streak%3===0){S.gold++;if(G.hp<ROAD_HP_OF())G.hp++}
  }else{G.streak=0;learn(c.id,false);if(!G.miss.includes(c.id))G.miss.push(c.id);if(!G.back.includes(c.id))G.back.push(c.id);if(!S.weak.includes(c.id))S.weak.push(c.id);
   // spaced repetition: comes back 3 or 4 cards later, asked a different way
