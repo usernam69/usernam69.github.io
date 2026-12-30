@@ -982,25 +982,28 @@ for(const[id,k]of[['pl','l'],['pr','r'],['pj','j']]){const b=$(id);b.addEventLis
 cv.addEventListener('click',e=>{if(mode!=='world'||talk||$('panel').dataset.k!=='act')return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W+cam,c=S.ch,i=ROAD[c].npc.findIndex((n,i)=>Math.abs(npcX(c,i)-x)<18);goal=i>=0?{x:npcX(c,i)-20,f:()=>speak(i)}:{x:Math.max(16,Math.min(GATE-18,x)),f:null}});
 
 // ---- multiplayer: a race for 2 to 4 players sharing one screen ----
-const PCOL=['#2b4fa8','#c4643a','#2f7a4f','#8a4f8f'],GOAL=8;let P=null,pNames=['','','',''],pCount=2;
-const pLook=i=>({coat:PCOL[i],vest:'#e9c46a',hat:i%2?'bonnet':'tri',hair:['#3a2420','#b5651d','#2a1c18','#d9a441'][i]});
+const PCOL=['#2b4fa8','#c4643a','#2f7a4f','#8a4f8f'],GOAL=8;let P=null,pNames=[],pCount=2;
+const pCol=i=>PCOL[i]||`hsl(${Math.round(i*137.5)%360} 55% 36%)`;
+const pLook=i=>({coat:pCol(i),vest:'#e9c46a',hat:i%2?'bonnet':'tri',hair:['#3a2420','#b5651d','#2a1c18','#d9a441'][i%4]});
 const pDeck=()=>shuf(IDS).map(id=>{const vs=C[id].q.map((_,v)=>v);return{id,v:vs[Math.random()*vs.length|0]}});
 function pSetup(){P=null;
  page(head('Play with friends',`Share one screen and take turns. A right answer moves you one step. Miss it, and the next player can steal the step. First to ${GOAL} steps wins.`)+
- `<div class="row" role="group" aria-label="How many players">${[2,3,4].map(n=>`<button data-pn="${n}" aria-pressed="${n===pCount}" class="${n===pCount?'go':''}">${n} players</button>`).join('')}</div>
- <div class="pnames">${Array.from({length:pCount},(_,i)=>`<label style="border-color:${PCOL[i]}">Player ${i+1}<input class="ln" data-name="${i}" maxlength="12" value="${esc(pNames[i])}" placeholder="Name" autocomplete="off"></label>`).join('')}</div>
+ `<div class="row"><button data-pn="${pCount-1}" aria-label="Remove a player" ${pCount<=2?'disabled':''}>-</button><b>${pCount} players</b><button data-pn="${pCount+1}" aria-label="Add a player">+</button></div>
+ <div class="pnames">${Array.from({length:pCount},(_,i)=>`<label style="border-color:${pCol(i)}">Player ${i+1}<input class="ln" data-name="${i}" maxlength="12" value="${esc(pNames[i]||'')}" placeholder="Name" autocomplete="off"></label>`).join('')}</div>
  <div class="row"><button class="go" id="pgo">Start the race</button></div>`)}
-function pStart(){P={p:Array.from({length:pCount},(_,i)=>({name:pNames[i].trim()||`Player ${i+1}`,steps:0,right:0,tries:0,i})),deck:pDeck(),turn:0,who:0,tried:[],miss:[]};pAsk()}
+function pStart(){P={p:Array.from({length:pCount},(_,i)=>({name:(pNames[i]||'').trim()||`Player ${i+1}`,steps:0,right:0,tries:0,i})),deck:pDeck(),turn:0,who:0,tried:[],miss:[]};pAsk()}
+const pLanes=me=>`<div class="lanes">${P.p.map(p=>`<div class="lane${p===me?' now':''}"><b style="color:${pCol(p.i)}">${esc(p.name)}</b><div class="track"><canvas data-run="${p.i}" style="left:${p.steps/GOAL*100}%" aria-hidden="true"></canvas></div><span>${p.steps}/${GOAL}</span></div>`).join('')}</div>`;
 function pAsk(){
  if(!P.deck.length)P.deck=pDeck();
  const c=P.deck[0],x=C[c.id],q=x.q[c.v],ty=q[0],steal=P.tried.length,me=P.p[P.who];
  const o=ty==='m'?(P.o??=shuf(q.slice(2))):ty==='t'?['True','False']:null;P.key=ty==='f'?cap(q[2][0]):keyOf(q);P.done=false;
  page(`<div class="top"><h1 tabindex="-1">Race to ${GOAL}</h1><button id="pend">End race</button></div>
- <div class="lanes">${P.p.map(p=>`<div class="lane${p===me?' now':''}"><b style="color:${PCOL[p.i]}">${esc(p.name)}</b><div class="track"><canvas data-run="${p.i}" style="left:${p.steps/GOAL*100}%" aria-hidden="true"></canvas></div><span>${p.steps}/${GOAL}</span></div>`).join('')}</div>
- <p class="turn" style="background:${PCOL[me.i]}">${steal?`${esc(me.name)}, you can steal this one!`:`${esc(me.name)}, your turn`}</p>
+ ${P.p.length>4?'':pLanes(me)}
+ <p class="turn" style="background:${pCol(me.i)}">${steal?`${esc(me.name)}, you can steal this one!`:`${esc(me.name)}, your turn`}</p>
  <p class="kind">${KIND[ty]}</p><h2 class="q">${esc(q[1]).replace('___','_______')}</h2>
  ${o?`<div class="opts${ty==='t'?' tf':''}">${o.map((a,i)=>`<button data-pa="${esc(a)}"><kbd>${i+1}</kbd><span>${esc(a)}</span></button>`).join('')}</div>`:`<form id="pfill" class="row"><input class="ln" id="pans" aria-label="Your answer" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go">Check</button><button type="button" data-pa="">I don't know</button></form>`}
- <div id="pfb" aria-live="polite"></div>`);
+ <div id="pfb" aria-live="polite"></div>
+ ${P.p.length>4?pLanes(me):''}`);
  $('page').querySelectorAll('[data-run]').forEach(cv=>{const s=person(pLook(+cv.dataset.run));cv.width=s.c.width;cv.height=s.c.height;cv.getContext('2d').drawImage(s.c,0,0)});
  ($('pans')||$('page').querySelector('h1')).focus({preventScroll:true})}
 function pAnswer(v){
@@ -1009,7 +1012,7 @@ function pAnswer(v){
  me.tries++;play(ok?'ok':'no');let msg,over=true;
  if(ok){me.right++;me.steps++;msg=`Correct! ${esc(me.name)} moves up a step.`}
  else{P.tried.push(P.who);if(!P.miss.includes(c.id))P.miss.push(c.id);
-  if(P.tried.length<P.p.length){over=false;msg=`Not quite. ${esc(P.p[(P.who+1)%P.p.length].name)} can steal it.`}
+  if(P.tried.length<Math.min(P.p.length,q[0]==='f'?3:q[0]==='t'?1:3)){over=false;msg=`Not quite. ${esc(P.p[(P.who+1)%P.p.length].name)} can steal it.`}
   else msg=`Nobody got it. The answer is: ${esc(P.key)}. It will come back.`}
  $('page').querySelectorAll('[data-pa],#pans,#pfill button').forEach(b=>{b.disabled=true;if(over&&b.dataset.pa===P.key)b.classList.add('right');else if(b.dataset.pa===v&&v&&!ok)b.classList.add('wrong')});
  const cv=$('page').querySelector(`[data-run="${me.i}"]`);cv.style.left=me.steps/GOAL*100+'%';cv.closest('.lane').querySelector('span').textContent=`${me.steps}/${GOAL}`;
@@ -1020,7 +1023,7 @@ function pAnswer(v){
  $('pnx').focus()}
 function pWin(w){play('win');
  page(`<div class="top"><h1 tabindex="-1">${w?`${esc(w.name)} wins!`:'Race over'}</h1><button data-close>Back</button></div>
- <ul class="scores">${[...P.p].sort((a,b)=>b.steps-a.steps).map(p=>`<li><b style="color:${PCOL[p.i]}">${esc(p.name)}</b> ${p.steps} steps, ${p.tries?Math.round(100*p.right/p.tries)+'% right':'no turns yet'}</li>`).join('')}</ul>
+ <ul class="scores">${[...P.p].sort((a,b)=>b.steps-a.steps).map(p=>`<li><b style="color:${pCol(p.i)}">${esc(p.name)}</b> ${p.steps} steps, ${p.tries?Math.round(100*p.right/p.tries)+'% right':'no turns yet'}</li>`).join('')}</ul>
  ${P.miss.length?`<h2>Review these before the test</h2><ul>${P.miss.map(id=>`<li><b>${esc(C[id].n)}.</b> ${esc(C[id].e)}</li>`).join('')}</ul>`:'<p class="lead">Nobody missed a question!</p>'}
  <div class="row"><button class="go" id="pgo">Race again</button><button id="pnew">Change players</button></div>`)}
 $('page').addEventListener('input',e=>{if(e.target.dataset.name)pNames[+e.target.dataset.name]=e.target.value});
