@@ -956,8 +956,8 @@ function answer(v,el){
 $('panel').addEventListener('focusin',()=>{});
 function finish(){
  cur=null;if(isQuiz())return quizDone();const c=G.ch,a=Math.round(100*G.right/G.tries),st=a>=90?3:a>=70?2:1,first=!G.ids&&S.done<=c;G.over=1;S.run=null;
- if(!G.ids){delete S.spies[c];S.st[c]=Math.max(S.st[c]||0,st);S.done=Math.max(S.done,c+1);S.best[c]=Math.max(S.best[c]||0,G.score)}save();hud();play('win');say(G.ids?'Well done!':c===7?'You won the war!':'Victory!');
- panel(`<div class="act"><b>${G.ids?'You won them all back.':ROAD[c].foe+(ROAD[c].k==='duel'?' is beaten!':': done!')}</b><button class="go" id="res">See your results</button></div>`,'won');$('res').onclick=()=>result(a,st,first);$('res').focus({preventScroll:true});
+ const pay=first?10:0;S.gold+=pay;if(!G.ids){delete S.spies[c];S.st[c]=Math.max(S.st[c]||0,st);S.done=Math.max(S.done,c+1);S.best[c]=Math.max(S.best[c]||0,G.score)}save();hud();play('win');say(G.ids?'Well done!':c===7?'You won the war!':'Victory!');
+ panel(`<div class="act"><b>${G.ids?'You won them all back.':ROAD[c].foe+(ROAD[c].k==='duel'?' is beaten!':': done!')}${pay?` You earned ${pay} coins!`:''}</b><button class="go" id="res">See your results</button></div>`,'won');$('res').onclick=()=>result(a,st,first);$('res').focus({preventScroll:true});
 }
 
 function quizDone(){
