@@ -111,7 +111,7 @@ textarea{width:100%;min-height:110px;border:4px solid var(--ink);padding:11px;fo
 <div id="hud" hidden></div>
 <div id="say" class="px" aria-live="polite"></div>
 <div id="pad"><div class="row"><button id="pl" aria-label="Walk left"><svg viewBox="0 0 12 12"><path d="M9 1v10H7v-1H6V9H5V8H4V7H3V5h1V4h1V3h1V2h1V1z" fill="#1d1a2f"/></svg></button><button id="pr" aria-label="Walk right"><svg viewBox="0 0 12 12"><path d="M3 1v10h2v-1h1V9h1V8h1V7h1V5H8V4H7V3H6V2H5V1z" fill="#1d1a2f"/></svg></button></div><button id="pj" aria-label="Jump"><svg viewBox="0 0 12 12"><path d="M1 9h10V7h-1V6H9V5H8V4H7V3H5v1H4v1H3v1H2v1H1z" fill="#1d1a2f"/></svg></button></div>
-<div id="title"><h1>Liberty Road</h1><p id="when"></p><div class="row"><button class="go" id="begin">Start your journey</button></div><div class="row"><button id="tstory">Story</button><button id="tmap">Map</button><button id="tjour">Journal</button><button id="tsch">Schoolhouse</button><button class="snd"></button><button class="mus">Music on</button><button class="voc">Voices on</button><button id="reset">Reset game</button></div></div>
+<div id="title"><h1>Liberty Road</h1><p id="when"></p><div id="diffs"></div><div class="row"><button class="go" id="begin">Start your journey</button></div><div class="row"><button id="tstory">Story</button><button id="tmap">Map</button><button id="tjour">Journal</button><button id="tsch">Schoolhouse</button><button class="snd"></button><button class="mus">Music on</button><button class="voc">Voices on</button><button id="reset">Reset game</button></div></div>
 </div>
 <div id="panel" hidden></div>
 </div>
@@ -628,7 +628,7 @@ function quizCards(c,i){const t=ROAD[c].npc[i][3];return shuf(t.flatMap(id=>{con
 
 // ---- saved progress ----
 const KEY='libertyroad1';
-let S={done:0,ch:0,st:{},talk:{},heard:{},quiz:{},read:{},coins:{},gold:0,xp:0,m:{},weak:[],tot:[0,0],best:{},test:null,essay:{},tick:{},snd:true,vo:true,mus:true,run:null,seen:false};
+let S={done:0,ch:0,st:{},talk:{},heard:{},quiz:{},read:{},coins:{},gold:0,xp:0,m:{},weak:[],tot:[0,0],best:{},test:null,essay:{},tick:{},snd:true,vo:true,mus:true,diff:'medium',run:null,seen:false};
 const FRESH=JSON.stringify(S);
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const RENAMED={"0-Clara": "0-George Washington", "0-Will the woodsman": "0-Daniel Boone", "1-Mrs. Harlow": "1-Benjamin Franklin", "1-Peter": "1-James Otis", "1-Ellen from Virginia": "1-Patrick Henry", "2-Private Hobbs": "2-Captain Thomas Preston", "2-Abby the printer": "2-Paul Revere", "3-Gus the barrel maker": "3-Samuel Adams", "4-Clerk Oliver": "4-John Adams", "4-Kit the drummer": "4-John Hancock", "4-Caleb the recruit": "4-George Washington", "4-Farmer Ames": "4-Paul Revere", "5-Jack the sailor": "5-Benjamin Franklin", "5-May the bookseller": "5-Thomas Paine", "5-Clerk Webb": "5-Thomas Jefferson", "6-Marie": "6-Marquis de Lafayette", "7-Mack the gunner": "7-General Cornwallis", "7-Lucy the messenger": "7-Benjamin Franklin"};
@@ -749,7 +749,7 @@ function duel(dt,t){
  if(k==='press'||k==='sign'){
   const w=Math.min(104,W*.44),h=Math.min(GY-14,116),x=W*.54,y=GY-h+2;put(person(look,up||(jm<700?4:0)),W*.26,GY+1-jy,0,hitM<140);
   if(k==='press'){R('#6b3a1c',x-8,y-6,6,h+4);R('#6b3a1c',x+w+2,y-6,6,h+4);R('#8d4f27',x-10,y-10,w+20,7)}else{R('#8d4f27',x-6,GY-6,w+12,7)}
-  paper(x,y,w,h,p,k,k==='press'?ROAD_HP-G.hp:0);if(k==='sign'){const n=Math.floor((h-16)/5),i=Math.min(n-1,Math.floor(p*n)),qx=x+10+(calm.matches?20:(Math.sin(t/300)*.5+.5)*(w-30)),qy=y+12+i*5;R('#fff',qx+3,qy-14,4,10);R('#cfd8e2',qx+5,qy-14,2,10);R(INK,qx+1,qy-4,2,5)}
+  paper(x,y,w,h,p,k,k==='press'?ROAD_HP_OF()-G.hp:0);if(k==='sign'){const n=Math.floor((h-16)/5),i=Math.min(n-1,Math.floor(p*n)),qx=x+10+(calm.matches?20:(Math.sin(t/300)*.5+.5)*(w-30)),qy=y+12+i*5;R('#fff',qx+3,qy-14,4,10);R('#cfd8e2',qx+5,qy-14,2,10);R(INK,qx+1,qy-4,2,5)}
  }
  if(k==='toss'){
   const bob=Math.round(Math.sin(T/600)*1.5),sx=W*.4,z=Math.min(1.5,GY/88),y=GY+6+bob,dk=y-22*z;ship(sx,y,z);
@@ -767,7 +767,12 @@ function duel(dt,t){
  if(G.over&&T)for(let i=0;i<3;i++)firework(W*(.2+i*.3),24+i%2*16,((T+i*430)%1500)/1000,['#ffc83d','#ff5a4a','#8fd0ee'][i]);
  if(G.over&&Math.random()<.35&&!calm.matches)parts.push({x:Math.random()*W,y:-3,vx:(Math.random()-.5),vy:.3,c:['#ffc83d','#d63a2a','#fff','#2b4fa8'][Math.random()*4|0],l:2400});
 }
-const ROAD_HP=4;
+// difficulty: hearts you start with, and how many questions pass before a missed one comes back
+const DIF={baby:{name:'Baby',hp:8,back:1,note:'Lots of hearts, and missed questions come back fast.'},easy:{name:'Easy',hp:6,back:2,note:'Extra hearts for a gentle start.'},medium:{name:'Medium',hp:4,back:3,note:'The standard game.'},hard:{name:'Hard',hp:3,back:5,note:'Few hearts, and missed questions wait longer to return.'}};
+const ROAD_HP_OF=()=>DIF[S.diff].hp;
+const diffBtns=()=>`<div class="row diffs" role="group" aria-label="Difficulty">${Object.entries(DIF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}" class="${S.diff===k?'go':''}">${d.name}</button>`).join('')}</div><p class="lead" id="dnote">${DIF[S.diff].note}</p>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-diff]');if(!b)return;S.diff=b.dataset.diff;save();document.querySelectorAll('[data-diff]').forEach(x=>{const on=x.dataset.diff===S.diff;x.setAttribute('aria-pressed',on);x.className=on?'go':''});$('dnote').textContent=DIF[S.diff].note});
+$('diffs').innerHTML=diffBtns();
 
 // ---- heads-up display ----
 const say=t=>{const s=$('say');s.textContent=t;s.classList.remove('on');void s.offsetWidth;s.classList.add('on')};
@@ -776,7 +781,7 @@ function hud(){
  const h=$('hud');h.hidden=mode==='title';
  if(mode==='world')h.innerHTML=`<div class="tag">${ROAD[S.ch].name} <b>${ROAD[S.ch].when}</b></div><div class="row"><div class="tag">People <b>${met(S.ch)}/${ROAD[S.ch].npc.length}</b> Coins <b>${S.gold}</b></div><button class="ic" data-pg="map">Map</button><button class="ic" data-pg="journal">Journal</button></div>`;
  if(mode==='duel'){const left=G.total-G.done.length,k=kind(),w=k==='duel'?100*left/G.total:100-100*left/G.total;const old=h.querySelector('.foe i')?.style.width;
-  h.innerHTML=`<div class="tag" ${isQuiz()?'hidden':''}><span class="hp" role="img" aria-label="${G.hp} of ${ROAD_HP} hearts">${[0,1,2,3].map(i=>`<i class="${i<G.hp?'on':''}"></i>`).join('')}</span></div><div class="foe">${isQuiz()?label(G):G.ids?'King George III':ROAD[G.ch].foe}: ${left} to go${G.back.length?`, ${G.back.length} to win back`:''}<div><i style="width:${old||w+'%'}"></i></div></div><div class="tag">${fmt(G.score)} <span>Streak ${G.streak}</span><b>x${mult()}</b></div>`;
+  h.innerHTML=`<div class="tag" ${isQuiz()?'hidden':''}><span class="hp" role="img" aria-label="${G.hp} of ${ROAD_HP_OF()} hearts">${Array.from({length:ROAD_HP_OF()},(_,i)=>`<i class="${i<G.hp?'on':''}"></i>`).join('')}</span></div><div class="foe">${isQuiz()?label(G):G.ids?'King George III':ROAD[G.ch].foe}: ${left} to go${G.back.length?`, ${G.back.length} to win back`:''}<div><i style="width:${old||w+'%'}"></i></div></div><div class="tag">${fmt(G.score)} <span>Streak ${G.streak}</span><b>x${mult()}</b></div>`;
   const b=h.querySelector('.foe i');void b.offsetWidth;b.style.width=w+'%'}
  $('pad').classList.toggle('on',mode==='world'&&!talk);
 }
@@ -819,8 +824,8 @@ function deck(c){const r=ROAD[c],t=[...new Set(r.npc.flatMap(n=>n[3]))].filter(i
  if(c===3){const m=new Set(r.extra.map(topicOf));d=[...t.filter(i=>!m.has(i)),...r.extra]}
  if(c===7){const w=S.weak.filter(i=>!d.includes(i)).slice(0,11);d=[...d,...w];for(const i of byNeed()){if(d.length>=20)break;if(!d.includes(i))d.push(i)}}
  return shuf(d)}
-function fight(c,ids){const q=(ids?shuf(ids):deck(c)).map(card);G={ch:c,ids:ids||null,q,done:[],total:q.length,score:0,streak:0,best:0,right:0,tries:0,first:0,seen:[],miss:[],back:[],hp:ROAD_HP};S.run=G;save();openFight()}
-function quiz(c,i){const q=quizCards(c,i);G={ch:c,npc:i,ids:null,q,done:[],total:q.length,score:0,streak:0,best:0,right:0,tries:0,first:0,seen:[],miss:[],back:[],hp:ROAD_HP};S.run=G;save();openFight()}
+function fight(c,ids){const q=(ids?shuf(ids):deck(c)).map(card);G={ch:c,ids:ids||null,q,done:[],total:q.length,score:0,streak:0,best:0,right:0,tries:0,first:0,seen:[],miss:[],back:[],hp:ROAD_HP_OF()};S.run=G;save();openFight()}
+function quiz(c,i){const q=quizCards(c,i);G={ch:c,npc:i,ids:null,q,done:[],total:q.length,score:0,streak:0,best:0,right:0,tries:0,first:0,seen:[],miss:[],back:[],hp:ROAD_HP_OF()};S.run=G;save();openFight()}
 const isQuiz=()=>G.npc!==undefined,kind=()=>isQuiz()?'quiz':G.ids?'duel':ROAD[G.ch].k,label=x=>x.npc!==undefined?`Quiz from ${the(ROAD[x.ch].npc[x.npc][0])}`:x.ids?'practice round':ROAD[x.ch].foe;
 function openFight(){mode='duel';talk=null;goal=null;A={};parts=[];$('title').hidden=true;$('page').hidden=true;$('hud').innerHTML='';hud();say(isQuiz()?'Quiz time!':G.ids?'Practice round':ROAD[G.ch].foe);ask()}
 const KIND={m:'Multiple choice',t:'True or false',f:'Fill in the blank',x:'Find the match',s:'Sort it',o:'Put it in order'};
@@ -850,12 +855,12 @@ function answer(v,el){
  if(busy||!cur)return;busy=true;const {c,ty}=cur,x=C[c.id],r=ty==='f'?check(v,cur.acc):+(v===cur.a),ok=r>0,k=kind(),now=performance.now();
  G.tries++;S.tot[1]++;const f1=!G.seen.includes(c.id);if(f1)G.seen.push(c.id);G.q.shift();let msg,set=0;
  if(ok){G.right++;S.tot[0]++;G.streak++;G.best=Math.max(G.best,G.streak);const gain=100*mult();G.score+=gain;S.xp+=gain;learn(c.id,true,f1&&!cur.aid);G.back=G.back.filter(i=>i!==c.id);G.done.push(c.id);if(f1){G.first++;S.weak=S.weak.filter(i=>i!==c.id)}
-  msg='+'+gain;if([3,6,10].includes(G.streak))msg=`${G.streak} in a row! x${mult()}`;if(G.streak%3===0){S.gold++;if(G.hp<ROAD_HP)G.hp++}
+  msg='+'+gain;if([3,6,10].includes(G.streak))msg=`${G.streak} in a row! x${mult()}`;if(G.streak%3===0){S.gold++;if(G.hp<ROAD_HP_OF())G.hp++}
  }else{G.streak=0;learn(c.id,false);if(!G.miss.includes(c.id))G.miss.push(c.id);if(!G.back.includes(c.id))G.back.push(c.id);if(!S.weak.includes(c.id))S.weak.push(c.id);
   // spaced repetition: comes back 3 or 4 cards later, asked a different way
-  G.q.splice(Math.min(G.q.length,3+(Math.random()*2|0)),0,{id:c.id,v:(()=>{let v=c.v;do v=(v+1)%x.q.length;while(isQuiz()&&!said(c.id,v));return v})()});
+  G.q.splice(Math.min(G.q.length,DIF[S.diff].back+(Math.random()*2|0)),0,{id:c.id,v:(()=>{let v=c.v;do v=(v+1)%x.q.length;while(isQuiz()&&!said(c.id,v));return v})()});
   msg={duel:'Ouch!',press:'Ink spill!',toss:'Dropped it!',ride:'They\'re gaining!',sign:'Ink blot!',quiz:'Not quite!'}[k];
-  if(k!=='quiz'&&--G.hp<=0){set=1;G.hp=ROAD_HP;G.done.splice(-2).forEach(i=>G.q.push(card(i)));msg='Knocked back!'}}
+  if(k!=='quiz'&&--G.hp<=0){set=1;G.hp=ROAD_HP_OF();G.done.splice(-2).forEach(i=>G.q.push(card(i)));msg='Knocked back!'}}
  save();$('flash').className='';void $('flash').offsetWidth;$('flash').className=ok?'y':'n';play(ok?'ok':'no');say(msg);
  if(ok){A.jump=now;if(k==='duel'){A.shot={ok:1,t:now};A.foeHit=now+400;if(G.ch>5||G.ids)play('boom');setTimeout(()=>{if(G&&mode==='duel'){burst(W*.76,GY-26,['#ffc83d','#fff','#d63a2a'],18,2);if(mult()>1)A.quake=performance.now()}},400)}if(k==='toss'){A.shot={ok:1,t:now};play('splash')}if(k==='ride')play('ride');if(k==='quiz')burst(W*.7,GY-34,['#ffc83d','#fff','#2be08a'],14);if(k==='press'||k==='sign')burst(W*.7,GY-60,['#ffc83d','#fff'],12)}
  else{if(k==='duel'){A.shot={ok:0,t:now};A.meHit=now+400}else A.meHit=now;A.quake=now}
@@ -944,7 +949,7 @@ function cutscene(t){
 }
 
 // ---- title ----
-function title(){mode='title';G=null;talk=null;panel('');$('hud').hidden=true;$('pad').classList.remove('on');$('page').hidden=true;$('title').hidden=false;sndLabel();
+function title(){$('diffs').innerHTML=diffBtns();mode='title';G=null;talk=null;panel('');$('hud').hidden=true;$('pad').classList.remove('on');$('page').hidden=true;$('title').hidden=false;sndLabel();
  const n=new Date(),d=Math.round((new Date(2027,0,5)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
  $('when').textContent=(d>1?`Your test is Tuesday, January 5. ${d} days to go.`:d===1?'Your test is tomorrow. Good luck!':d===0?'Test day. Good luck!':'Walk the road from 1754 to 1783.');
  $('begin').textContent=S.run?`Keep going: ${label(S.run)}`:S.done>7?'Walk the road again':S.done||Object.keys(S.heard).length?`Continue: ${ROAD[S.ch].name}`:'Start your journey'}
@@ -952,7 +957,7 @@ const start=()=>{if(S.run){mode='title';$('title').hidden=true;G=S.run;openFight
 $('begin').onclick=()=>{play('coin');if(!S.seen)tell(start);else start()};
 $('tstory').onclick=()=>tell(title);
 let armed=0,armedB=null;const disarm=()=>{clearTimeout(armed);armed=0;if(armedB)armedB.textContent='Reset game';armedB=null};
-function reset(btn){if(armedB!==btn){disarm();armedB=btn;btn.textContent='Tap again to erase everything';armed=setTimeout(disarm,4000);return}disarm();Object.assign(S,JSON.parse(FRESH),{snd:S.snd,vo:S.vo,mus:S.mus});save();hero.x=50;keys={};title()}
+function reset(btn){if(armedB!==btn){disarm();armedB=btn;btn.textContent='Tap again to erase everything';armed=setTimeout(disarm,4000);return}disarm();Object.assign(S,JSON.parse(FRESH),{snd:S.snd,vo:S.vo,mus:S.mus,diff:S.diff});save();hero.x=50;keys={};title()}
 document.addEventListener('click',e=>{const b=e.target.closest('#reset,[data-reset]');if(b)reset(b)});
 $('tmap').onclick=()=>PAGES.map();$('tjour').onclick=()=>PAGES.journal();$('tsch').onclick=()=>PAGES.school();
 
