@@ -626,80 +626,56 @@ const topicOf=id=>/^m\d/.test(id)?ALIAS[id.slice(1)]:id;
 const red={coat:'#d63a2a',vest:'#fff',hat:'tri',hair:'#e4e2ef'};
 const TESS={coat:'#0f766b',dress:1,hat:'tri',hair:'#d63a2a',trim:'#ffc83d'};
 const ROAD=[
- {when:'1754 to 1763',name:'The frontier',k:'duel',foe:'The royal messenger',look:red,ball:'scroll',extra:['s0-0','s0-1','s0-2','s0-4'],
-  tale:'A messenger in a red coat blocks the road with a new order from the king. Answer his questions to get past.',gift:'a tricorn hat',
-  npc:[['George Washington',{coat:'#2b4fa8',vest:'#e9c46a',hat:'tri',hair:'#e4e2ef'},'I\'m a young officer from Virginia. I fought in this war, and now somebody has to pay for it.',['fiwar']],
-   ['Toby',{coat:'#c98a1c',hat:'none',hair:'#d9a441'},'Everyone keeps saying the word tax. I finally asked what it means.',['tax']],
-   ['Daniel Boone',{coat:'#8a6a48',vest:'#c9a26a',hat:'none',hair:'#3a2420'},'I love exploring past those mountains. Now the king says settlers have to stop.',['proc']],
-   ['Anna the trader',{coat:'#a8543a',dress:1,hat:'none',hair:'#2a1c18',skin:'#a8714a'},'The king says this new rule is about keeping the peace.',['procwhy']],
-   ['Mr. Whitlock',{coat:'#8e2f3f',vest:'#fff',hat:'tri',hair:'#e4e2ef'},'I say the king is being fair. Protecting the frontier isn\'t cheap!',['loyal']],
-   ['Martha',{coat:'#2b4fa8',dress:1,hat:'bonnet',hair:'#c4643a'},'Fair? My family already lives out there!',['patriot']],
-   ['Old Ned',{coat:'#5a6b7a',hat:'tri',hair:'#c9c5d8'},'Kings, taxes, mountains. Leave me out of it.',['neutral']]]},
- {when:'1764 to 1767',name:'Tax town',k:'duel',foe:'The tax collector',look:{coat:'#4a3a5c',vest:'#c9a26a',hat:'tri',hair:'#e4e2ef',bag:1},ball:'coin',extra:['m10','m11','m13'],
-  tale:'The tax collector wants money for sugar, stamps, paint, and tea. Prove you know every act and he\'ll run out of things to tax.',
-  npc:[['Hannah the baker',{coat:'#c4643a',dress:1,hat:'bonnet',hair:'#3a2420'},'My cakes cost more to make now. Guess why!',['sugar']],
-   ['Nat the newsboy',{coat:'#4f7a4a',hat:'none',hair:'#b5651d'},'Get your paper here! Sorry, the price went up.',['stamp']],
-   ['Lydia',{coat:'#8a4f8f',dress:1,hat:'none',hair:'#2a1c18',skin:'#8a5a3c'},'I stopped buying anything with a stamp on it. So did my neighbors.',['boycott']],
-   ['Mr. Pike',{coat:'#3f7a6b',vest:'#fff',hat:'none',hair:'#7a4a2a'},'There are British soldiers eating my food, and I didn\'t invite them.',['quarter']],
-   ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'I\'ve been in London, speaking up for the colonies. Something finally changed.',['repeal']],
-   ['Silas the painter',{coat:'#e4e2ef',vest:'#d63a2a',hat:'none',hair:'#5b3521'},'Paint, paper, glass. They taxed everything in my shop!',['town']],
-   ['James Otis',{coat:'#3f5a4a',vest:'#fff',hat:'tri',hair:'#8a4b22'},'I said something, and now the whole town repeats it.',['otis']],
-   ['Patrick Henry',{coat:'#8e2f3f',vest:'#fff',hat:'none',hair:'#7a4a2a'},'I\'m from Virginia, and I have something loud to say.',['henry']]]},
+ {when:'1754 to 1763',name:'The frontier',k:'duel',foe:'King George III',look:red,ball:'scroll',extra:['s0-0','s0-1','s0-2','s0-4'],
+  tale:'King George III blocks the road with a new order. Answer his questions to get past.',gift:'a tricorn hat',
+  npc:[
+   ['George Washington',{coat:'#2b4fa8',vest:'#e9c46a',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'I\'m a young officer from Virginia. I fought in this war, and now somebody has to pay for it.',['fiwar', 'tax']],
+   ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'The king drew a line at the mountains. Let me tell you about it.',['proc', 'procwhy']],
+   ['James Otis',{coat:'#3f5a4a',vest:'#fff',hat:'tri',hair:'#8a4b22'},'People are splitting into sides over this. Listen.',['patriot', 'loyal', 'neutral']]]},
+ {when:'1764 to 1767',name:'Tax town',k:'duel',foe:'King George III',look:{coat:'#4a3a5c',vest:'#c9a26a',hat:'tri',hair:'#e4e2ef',bag:1},ball:'coin',extra:['m10','m11','m13'],
+  tale:'King George III wants money for sugar, stamps, paint, and tea. Prove you know every act and he\'ll run out of things to tax.',
+  npc:[
+   ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'I\'ve been in London, speaking up for the colonies. Something finally changed.',['repeal', 'quarter']],
+   ['James Otis',{coat:'#3f5a4a',vest:'#fff',hat:'tri',hair:'#8a4b22'},'I said something, and now the whole town repeats it.',['otis', 'sugar', 'stamp']],
+   ['Patrick Henry',{coat:'#8e2f3f',vest:'#fff',hat:'none',hair:'#7a4a2a'},'I\'m from Virginia, and I have something loud to say.',['henry', 'boycott', 'town']]]},
  {when:'1770',name:'A street in Boston',k:'press',foe:'Fix the front page',extra:['o4-5','o5-6','m16','m17'],
   tale:'Rumors about the Boston Massacre are everywhere. Each right answer prints one true line. Each miss spills ink on the page.',gift:'a blue Patriot coat',
-  npc:[['Lantern Joe',{coat:'#4a5a7a',hat:'tri',hair:'#8a4b22'},'Careful on this street. Something terrible happened here.',['massacre']],
-   ['Dan the ropemaker',{coat:'#8a6a48',vest:'#e9dcc0',hat:'none',hair:'#5b3521'},'People should remember the names of the men who died.',['deaths']],
-   ['Captain Thomas Preston',{coat:'#d63a2a',vest:'#fff',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'I am the British officer from that night. I\'ll tell you what I did.',['preston']],
-   ['Mr. Finch the teacher',{coat:'#3a3a4a',vest:'#fff',hat:'none',hair:'#c9c5d8'},'Careful with the word massacre. It has a real meaning.',['massword']],
-   ['Paul Revere',{coat:'#4a5a7a',vest:'#e9dcc0',hat:'tri',hair:'#3a2420'},'I engrave pictures of the news. What you show people can change what they believe.',['propaganda']],
-   ['Tess the timekeeper',TESS,'I keep track of what happened when. Dates are my favorite!',['o3-5', 'o4-5', 'o5-6']]]},
+  npc:[
+   ['Captain Thomas Preston',{coat:'#d63a2a',vest:'#fff',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'I am the British officer from that night. I\'ll tell you what I did.',['preston', 'massacre', 'deaths', 'o3-5']],
+   ['Paul Revere',{coat:'#4a5a7a',vest:'#e9dcc0',hat:'tri',hair:'#3a2420'},'I engrave pictures of the news. What you show people can change what they believe.',['propaganda', 'massword', 'o4-5', 'o5-6']]]},
  {when:'1773 to 1774',name:'Boston Harbor',k:'toss',foe:'Dump the tea',extra:['m18','m19','m14','m13','m4','m3','m11'],
   tale:'It is the night of December 16, 1773. Climb aboard the Dartmouth. Every right answer sends a crate of tea into the water.',
-  npc:[['A masked stranger',{coat:'#2f2a45',vest:'#5a5670',hat:'tri',hair:'#2a1c18'},'Shh. I belong to a secret group. Keep your voice down.',['sons']],
-   ['Samuel Adams',{coat:'#7a2f3a',vest:'#e9dcc0',hat:'none',hair:'#c9c5d8'},'Every secret group needs leaders. I\'m one of them.',['sadams']],
-   ['Finn the dockhand',{coat:'#3a6a9a',hat:'none',hair:'#d9a441'},'See that big ship over there? Remember its name.',['dartmouth']],
-   ['Molly',{coat:'#4f8a6a',dress:1,hat:'none',hair:'#b5651d'},'I heard splashing in the harbor all night long!',['teaparty']],
-   ['Grace',{coat:'#7a3a5c',dress:1,hat:'bonnet',hair:'#c9c5d8'},'Britain is furious about the tea, and now we\'re all paying for it.',['intol']],
-   ['Tess the timekeeper',TESS,'You again! Let\'s get the harbor dates straight.',['o4-6', 'o5-7', 'o6-7']]]},
+  npc:[
+   ['Samuel Adams',{coat:'#7a2f3a',vest:'#e9dcc0',hat:'none',hair:'#c9c5d8'},'Every secret group needs leaders. I\'m one of them.',['sons', 'sadams', 'o4-6']],
+   ['Paul Revere',{coat:'#4a5a7a',vest:'#e9dcc0',hat:'tri',hair:'#3a2420'},'I was close to what happened in the harbor. Listen.',['dartmouth', 'teaparty', 'o5-7']],
+   ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'Britain is answering the tea with new laws.',['intol', 'o6-7']]]},
  {when:'1774 to 1775',name:'The road to Concord',k:'ride',foe:'The midnight ride',extra:['s2-1','s2-2','o7-8','m6'],
   tale:'The British are marching to Concord. Jump on your horse and warn everyone. Each miss lets the redcoats catch up.',gift:'gold trim for your hat',
-  npc:[['John Adams',{coat:'#4a4a5a',vest:'#fff',hat:'none',hair:'#c9c5d8'},'Leaders from the colonies are meeting, and I\'m one of them.',['first']],
-   ['Judith',{coat:'#5a7ab0',dress:1,hat:'bonnet',hair:'#5b3521'},'They wrote down the rights they want. I made a copy.',['rights']],
-   ['Miles the royal guard',{coat:'#d63a2a',vest:'#fff',hat:'mitre',hair:'#e4e2ef'},'I guard the king\'s letters. He didn\'t answer yours.',['george']],
-   ['John Hancock',{coat:'#2f6a7a',vest:'#ffc83d',hat:'tri',hair:'#3a2420'},'I\'m president of this Congress. We have big news about an army.',['second']],
-   ['George Washington',{coat:'#2b4fa8',vest:'#e9c46a',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'Congress just gave me a very big job.',['wash']],
-   ['Nell the spy',{coat:'#4f7a4a',dress:1,hat:'none',hair:'#8a4b22'},'The Patriots have spies all over. I should know.',['shot']],
-   ['Paul Revere',{coat:'#4a5a7a',vest:'#e9dcc0',hat:'tri',hair:'#3a2420'},'My horse is waiting, but you should hear this first.',['revere']],
-   ['Tess the timekeeper',TESS,'Things are moving fast now. Can you keep up?',['o6-7', 'o7-8', 'o6-8']]]},
+  npc:[
+   ['Patrick Henry',{coat:'#8e2f3f',vest:'#fff',hat:'none',hair:'#7a4a2a'},'Leaders from the colonies are meeting. Here is why.',['first', 'rights', 'o6-7']],
+   ['George Washington',{coat:'#2b4fa8',vest:'#e9c46a',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'Congress just gave me a very big job.',['second', 'wash', 'o7-8']],
+   ['Paul Revere',{coat:'#4a5a7a',vest:'#e9dcc0',hat:'tri',hair:'#3a2420'},'My horse is waiting, but you should hear this first.',['revere', 'shot', 'o6-8']],
+   ['Samuel Adams',{coat:'#7a2f3a',vest:'#e9dcc0',hat:'none',hair:'#c9c5d8'},'We told the king our concerns. Listen to what he did.',['george']]]},
  {when:'1776',name:'Independence',k:'sign',foe:'Write the Declaration',extra:['o8-9','m2','m7','m23'],
   tale:'The colonies are ready to break away from Britain. Each right answer adds a line to the Declaration of Independence.',
-  npc:[['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'My bags are packed. Congress is sending me on an important trip.',['franklin']],
-   ['Thomas Paine',{coat:'#5a5a3a',vest:'#fff',hat:'none',hair:'#5b3521'},'I wrote a little pamphlet that everyone is talking about.',['paine']],
-   ['Isaac the reader',{coat:'#3f7a6b',hat:'none',hair:'#2a1c18'},'I read it twice, and it changed my mind.',['sense']],
-   ['Dorothy',{coat:'#a8543a',dress:1,hat:'none',hair:'#c9c5d8'},'At first, all we wanted was a voice.',['goal']],
-   ['Amos',{coat:'#6b3a4a',hat:'tri',hair:'#c9c5d8'},'It\'s July 4, 1776. What a day to be in town!',['doi']],
-   ['Thomas Jefferson',{coat:'#2f4a3a',vest:'#ffe2a3',hat:'none',hair:'#c4643a'},'I\'ve been writing all night. Let me tell you who I am.',['jeff']],
-   ['Tess the timekeeper',TESS,'1776 is a big one. What came before it?',['o8-9', 'o7-9', 'o6-9']]]},
+  npc:[
+   ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'My bags are packed. Congress is sending me on an important trip.',['franklin', 'o8-9']],
+   ['Thomas Paine',{coat:'#5a5a3a',vest:'#fff',hat:'none',hair:'#5b3521'},'I wrote a little pamphlet that everyone is talking about.',['paine', 'sense', 'goal', 'o7-9']],
+   ['Thomas Jefferson',{coat:'#2f4a3a',vest:'#ffe2a3',hat:'none',hair:'#c4643a'},'I\'ve been writing all night. Let me tell you who I am.',['jeff', 'doi', 'o6-9']]]},
  {when:'The war years',name:'The army camp',k:'duel',foe:'Benedict Arnold',look:{coat:'#2b4fa8',hat:'tri',trim:'#ffc83d',hair:'#3a2420'},look2:{coat:'#d63a2a',hat:'tri',trim:'#ffc83d',hair:'#3a2420'},ball:'ball',extra:['s1-0','s1-1','s1-2','s1-3'],
   tale:'General Arnold is slipping out of camp with secret papers. Stop him, and explain why the colonists are going to win.',gift:'a red sash and a feather',
-  npc:[['Eli the guard',{coat:'#2b4fa8',hat:'tri',hair:'#b5651d'},'We trusted General Arnold. Then we found out what he did.',['arnold']],
-   ['Captain Moss',{coat:'#2b4fa8',vest:'#fff',hat:'tri',trim:'#ffc83d',hair:'#5b3521'},'He thought he deserved better. That\'s how it started.',['arnoldwhy']],
-   ['Jonah the lookout',{coat:'#4f7a4a',hat:'none',hair:'#2a1c18',skin:'#8a5a3c'},'I saw him carrying papers he shouldn\'t have had.',['westpoint']],
-   ['Hans',{coat:'#3a6a4a',vest:'#fff',hat:'mitre',hair:'#d9a441'},'I came from Germany. The British paid for me to fight.',['hess']],
-   ['Rose the scout',{coat:'#6b7d3a',dress:1,hat:'none',hair:'#2a1c18',skin:'#a8714a'},'It took their supplies forever to get here.',['dist']],
-   ['Briggs the sailor',{coat:'#3a6a9a',vest:'#fff',hat:'none',hair:'#c4643a'},'I\'ve counted the British ships. Now ask me about their army.',['navy']],
-   ['Wade the hunter',{coat:'#8a6a48',vest:'#c9a26a',hat:'none',hair:'#5b3521'},'We don\'t line up in a field. We\'ve got a better way to fight.',['guer']],
-   ['Marquis de Lafayette',{coat:'#2b4fa8',vest:'#fff',hat:'tri',trim:'#ffc83d',hair:'#c4643a'},'Bonjour! I crossed the ocean from France to join your army.',['allies']],
-   ['Sergeant Cole',{coat:'#2b4fa8',vest:'#fff',hat:'tri',hair:'#c9c5d8'},'We\'re small and poor, but I know why we don\'t give up.',['motiv']],
-   ['Farmer Lottie',{coat:'#c4643a',dress:1,hat:'bonnet',hair:'#8a4b22'},'The British shiver and get lost out here. We don\'t.',['homef']]]},
+  npc:[
+   ['George Washington',{coat:'#2b4fa8',vest:'#e9c46a',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'I have painful news about one of my own generals.',['arnold', 'arnoldwhy', 'westpoint']],
+   ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'Let me tell you who is fighting on which side.',['allies', 'hess', 'navy']],
+   ['Samuel Adams',{coat:'#7a2f3a',vest:'#e9dcc0',hat:'none',hair:'#c9c5d8'},'How can we beat the British? I have reasons.',['motiv', 'homef', 'dist']],
+   ['Paul Revere',{coat:'#4a5a7a',vest:'#e9dcc0',hat:'tri',hair:'#3a2420'},'We have our own way of fighting.',['guer']]]},
  {when:'1781 to 1783',name:'Yorktown',k:'duel',foe:'King George III',ball:'ball',extra:['o10-11'],
   tale:'This is the last battle. King George will ask about the whole war, starting with the topics you know least.',
-  npc:[['General Cornwallis',{coat:'#d63a2a',vest:'#fff',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'I lead a British army. I am sorry to say what happened here.',['york']],
-   ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'I helped work out the peace. Here is the best news of all.',['paris']],
-   ['Mr. Beck the writer',{coat:'#3a3a4a',vest:'#ffe2a3',hat:'none',hair:'#c9c5d8'},'I\'m writing the whole war down, from the first year to the last.',['dates']],
-   ['Hugh the old soldier',{coat:'#2b4fa8',vest:'#c9a26a',hat:'tri',hair:'#e4e2ef'},'I fought the whole war. Here\'s how we did it.',['motiv', 'guer', 'homef']],
-   ['Captain Laurent',{coat:'#e4e2ef',vest:'#2b4fa8',hat:'tri',trim:'#ffc83d',hair:'#3a2420'},'I came here with the French. We weren\'t the only reason you won.',['allies', 'dist', 'hess']],
-   ['Tess the timekeeper',TESS,'This is the end of my list. Ready for the last dates?',['o9-10', 'o10-11', 'o9-11']]]}];
+  npc:[
+   ['General Cornwallis',{coat:'#d63a2a',vest:'#fff',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'I lead a British army. I am sorry to say what happened here.',['york', 'o9-10']],
+   ['Benjamin Franklin',{coat:'#6b4a3a',vest:'#c9a26a',hat:'none',hair:'#c9c5d8'},'I helped work out the peace. Here is the best news of all.',['paris', 'allies', 'o10-11']],
+   ['George Washington',{coat:'#2b4fa8',vest:'#e9c46a',hat:'tri',trim:'#ffc83d',hair:'#e4e2ef'},'I led the army through the whole war. Here is how we did it.',['motiv', 'guer', 'homef']],
+   ['Thomas Jefferson',{coat:'#2f4a3a',vest:'#ffe2a3',hat:'none',hair:'#c4643a'},'I want the whole story written down correctly.',['dist', 'hess', 'dates', 'o9-11']]]}];
 // people stand along the road, so a stop with more people is longer
 let LEN=900,GATE=800;const npcX=(c,i)=>200+i*150,who=(c,i)=>c+'-'+ROAD[c].npc[i][0],the=n=>n.replace(/^A /,'the ');
 const met=c=>ROAD[c].npc.filter((n,i)=>S.quiz[who(c,i)]).length;
@@ -765,7 +741,7 @@ document.addEventListener('keydown',()=>music());
 document.addEventListener('visibilitychange',()=>music());
 function hush(){vturn++;vlast=null;try{vsrc?.stop()}catch{}vsrc=null;duck(false)}
 async function voice(speaker,text){
- hush();vlast=[speaker,text];const turn=vturn,clip=typeof VOC==="object"&&VOC[VOK[speaker+"|"+text]];if(!S.vo||!clip)return;
+ hush();vlast=[speaker,text];const turn=vturn,key=VOK[speaker+"|"+text]||Object.entries(VOK).find(([k,v])=>k.endsWith("|"+text)&&!/^(girl|woman)/.test(v))?.[1],clip=typeof VOC==="object"&&VOC[key];if(!S.vo||!clip)return;
  try{ac??=new AudioContext();ac.resume();const buf=await ac.decodeAudioData(Uint8Array.from(atob(clip),c=>c.charCodeAt(0)).buffer);
   if(turn!==vturn)return;vsrc=ac.createBufferSource();vsrc.buffer=buf;vsrc.connect(ac.destination);vsrc.onended=()=>{if(turn===vturn)duck(false)};duck(true);vsrc.start()}catch{}
 }
@@ -822,7 +798,7 @@ function duel(dt,t){
   const hx=W*.24,fx=W*.76+(hitF<350?Math.sin(hitF/350*Math.PI)*12:0),fy=hitM<500?Math.abs(Math.sin(hitM/125))*5:0;
   if(G.ch>5||G.ids)put(cannonS(),hx+27-(since(A.shot?.ok?A.shot.t:-9999)<200?5:0),GY+1);
   put(person(look,up),hx,GY+1-jy,0,hitM<140);
-  if(G.ch===7||G.ids)put(king(p<.75&&!G.over?1:0,hitM<450?1:0),fx,GY+1-fy,0,hitF<140);else put(person(r.look2&&p>.5?r.look2:r.look,hitM<450?4:0),fx,GY+1-fy,1,hitF<140);
+  if(r.foe==='King George III'||G.ids)put(king(p<.75&&!G.over?1:0,hitM<450?1:0),fx,GY+1-fy,0,hitF<140);else put(person(r.look2&&p>.5?r.look2:r.look,hitM<450?4:0),fx,GY+1-fy,1,hitF<140);
   if((G.ch===7||G.ids)&&p>=.75){R('#ffc83d',fx+22,GY-6,16,6);R('#ffc83d',fx+22,GY-10,3,4);R('#ffc83d',fx+29,GY-11,3,5);R('#ffc83d',fx+35,GY-10,3,4)}
   if(A.shot){const q=(t-A.shot.t)/420;if(q<1){const a=A.shot.ok?hx+42:W*.76-18,b=A.shot.ok?W*.76:hx,x=a+(b-a)*q,y=GY-24-Math.sin(q*Math.PI)*34,sp=!A.shot.ok?ballS():r.ball==='scroll'?scrollS():r.ball==='coin'?coinS(Math.floor(t/60)%6):ballS();for(let i=1;i<4;i++)R(mult()>1?'#ffc83d':'#ffffff90',x-(b>a?1:-1)*i*8,y+i*2,4-i,4-i);put(sp,x,y)}}
  }
@@ -1006,10 +982,10 @@ const look=(c,name)=>ROAD[c].npc.find(n=>n[0]===name)[1];
 // [scenery, title, text, people: [look or 'king' or 'hero', where across the screen, faces left]]
 const STORY=[
  [0,'Thirteen colonies','In the 1700s, thirteen colonies in America belong to Britain. Across the ocean, the British king is in charge. In time, that king is George III.',()=>[[look(0,'George Washington'),.34],['king',.68,1]]],
- [0,'An expensive war','Britain fights the French and Indian War from 1754 to 1763. The war costs Britain a lot of money, and someone has to pay.',()=>[[look(0,'George Washington'),.3],[look(0,'Daniel Boone'),.46],[red,.72,1]]],
+ [0,'An expensive war','Britain fights the French and Indian War from 1754 to 1763. The war costs Britain a lot of money, and someone has to pay.',()=>[[look(0,'George Washington'),.3],[look(0,'Benjamin Franklin'),.46],[red,.72,1]]],
  [1,'Taxes','Britain taxes the colonists to get the money: on sugar, on anything printed, on tea and more. Many colonists are angry, because they have no representative to speak for them.',()=>[[look(1,'Patrick Henry'),.24],[look(1,'James Otis'),.38],[ROAD[1].look,.72,1]]],
  [2,'Trouble in Boston','On March 5, 1770, a mob throws snowballs, stones and sticks at British soldiers. The soldiers fire back. It is called the Boston Massacre.',()=>[[look(2,'Paul Revere'),.24],[look(2,'Captain Thomas Preston'),.62,1],[red,.76,1]]],
- [3,'Tea in the harbor','In 1773, the Sons of Liberty throw tea into Boston Harbor to protest the tea tax. Britain punishes the colonists with harsh new acts.',()=>[[look(3,'Samuel Adams'),.3],[ROAD[3].npc[0][1],.45]]],
+ [3,'Tea in the harbor','In 1773, the Sons of Liberty throw tea into Boston Harbor to protest the tea tax. Britain punishes the colonists with harsh new acts.',()=>[[look(3,'Samuel Adams'),.3],[look(3,'Paul Revere'),.45]]],
  [4,'War','In 1775 the fighting starts. George Washington leads the new Continental Army. In 1776 the colonies declare independence.',()=>[[look(4,'George Washington'),.28],[look(5,'Thomas Jefferson'),.43],[red,.7,1],[red,.82,1]]],
  [0,'Your goal','This is where you come in. Walk the road from 1754 to 1783. Listen to the people, pass their quizzes, and win all eight challenges. Beat King George III in the last one to win freedom for the colonies.',()=>[['hero',.34],['king',.7,1]]]];
 let story={at:0,t:0,then:null};
@@ -1017,7 +993,7 @@ function fade(){const f=$('flash');f.className='';void f.offsetWidth;f.className
 function tell(then){fade();mode='story';story={at:0,t:0,then};G=null;talk=null;goal=null;keys={};parts=[];$('title').hidden=true;$('page').hidden=true;$('hud').hidden=true;$('pad').classList.remove('on');scene()}
 function scene(){
  const [,h,b]=STORY[story.at],end=story.at===STORY.length-1;story.t=performance.now();play(end?'coin':'talk');
- panel(`<div class="in"><h2 tabindex="-1">${h}</h2><p class="body">${b}</p><div class="row"><button class="go" id="sn">${end?'Begin':'Next'}</button>${story.at?'<button id="sb">Back</button>':''}${end?'':'<button id="sk">Skip story</button>'}<button data-home>Home</button><span>${story.at+1} of ${STORY.length}</span>${voBtn()}</div>${end?'<p class="kind" style="margin-top:10px">Some people you meet were real. Their words here are written for the game.</p>':''}</div>`,'story');voice('story',b);
+ panel(`<div class="in"><h2 tabindex="-1">${h}</h2><p class="body">${b}</p><div class="row"><button class="go" id="sn">${end?'Begin':'Next'}</button>${story.at?'<button id="sb">Back</button>':''}${end?'':'<button id="sk">Skip story</button>'}<button data-home>Home</button><span>${story.at+1} of ${STORY.length}</span>${voBtn()}</div>${end?'<p class="kind" style="margin-top:10px">Everyone you meet was a real person. Their words here are written for the game.</p>':''}</div>`,'story');voice('story',b);
  const done=()=>{S.seen=true;save();panel('');story.then()};
  $('sn').onclick=()=>{if(end)return done();story.at++;scene()};
  if($('sb'))$('sb').onclick=()=>{story.at--;scene()};
