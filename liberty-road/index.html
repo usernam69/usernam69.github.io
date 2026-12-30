@@ -594,6 +594,7 @@ return function(id){if(typeof id!=='string')id=undefined; // the game may pass o
    clients.push(c);c.on('error',()=>{});c.on('message',(t,m)=>{inn=inn.then(()=>got(m))});c.on('connect',()=>listen(c))}};
  // A host knows the room from the start. A guest learns it from connect(), so it is "open" right away.
  if(id)start().catch(e=>peer.emit('error',{type:'network'}));else setTimeout(()=>{if(!dead)peer.emit('open',me)});
+ window.netInfo=()=>location.protocol.replace(':','')+', relays '+clients.filter(c=>c.connected).length+' of '+urls.length+(window.crypto?.subtle?'':', no scrambler');
  peer.connect=to=>{hostId=to;const conn=connection(to);let tries=0;
   start().catch(()=>peer.emit('error',{type:'network'}));
   conn.try=setInterval(()=>{if(!opened)return;post(to,'syn');
@@ -1126,7 +1127,7 @@ function netHome(msg=''){netLeave();netMsg=msg;
  <div class="row"><button class="go" data-n="host">Start a new room</button></div>
  <h2>Join a friend</h2><form id="nfill" class="row" data-join="1"><input class="ln" id="pans" aria-label="Room code" placeholder="Room code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go">Join</button></form>`)}
 function netWait(text){page(head('Play online',esc(text))+'<div class="row"><button data-n="leave">Cancel</button></div>')}
-const netFail=e=>netHome(e?.type==='peer-unavailable'?'There is no room with that code. Check the letters and try again.':'Could not connect. Online play works at usernam69.github.io/liberty-road, and some school networks block it.');
+const netFail=e=>netHome(e?.type==='peer-unavailable'?'There is no room with that code. Check the letters and try again.':'Could not connect. Online play works at usernam69.github.io/liberty-road, and some school networks block it. Code: '+(window.netInfo?.()||'none'));
 function netOpen(id){if(typeof Peer!=='function')throw 0;return id?new Peer(id,window.PEER_OPTS):new Peer(window.PEER_OPTS)}
 function netHost(tries=0){netLeave();netWait('Opening your room...');
  try{const code=newCode(),n=N={host:true,code,phase:'lobby',r:0,deck:[],list:[{nick:myNick,steps:0,right:0,tries:0,a:null,conn:null}],miss:[],seen:''};
