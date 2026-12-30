@@ -703,6 +703,7 @@ const ROAD=[
 // people stand along the road, so a stop with more people is longer
 let LEN=900,GATE=800;const npcX=(c,i)=>200+i*150,who=(c,i)=>c+'-'+ROAD[c].npc[i][0],the=n=>n.replace(/^A /,'the ');
 const met=c=>ROAD[c].npc.filter((n,i)=>S.quiz[who(c,i)]).length;
+const half=c=>Math.ceil(ROAD[c].npc.length/2),enough=c=>met(c)>=half(c);
 // a person's quiz only asks what that person said; these versions go beyond their lines
 const UNSAID={otis:[2],sons:[0],wash:[2],arnold:[2],paris:[2]},said=(id,v)=>!UNSAID[id]?.includes(v);
 function quizCards(c,i){const t=ROAD[c].npc[i][3];return shuf(t.flatMap(id=>{const v=shuf(C[id].q.map((_,v)=>({id,v})).filter(x=>said(id,x.v)));return t.length>1?v.slice(0,2):v})).slice(0,6)}
@@ -874,7 +875,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(b
 function enter(ch,x){if(!S.seen)return tell(()=>enter(ch,x));S.ch=ch;GATE=npcX(ch,ROAD[ch].npc.length)+40;LEN=GATE+100;S.run=null;G=null;talk=null;goal=null;mode='world';floats=[];if(!x)fade();hero={x:x||46,y:0,vy:0,dir:1,walk:0};cam=x?Math.max(0,Math.min(LEN-W,x-W*.42)):0;parts=[];save();$('title').hidden=true;$('page').hidden=true;panel('');actKey='';hud();if(!x)say(ROAD[ch].name)}
 let actKey='';
 function action(){
- const c=S.ch,r=ROAD[c];let near=r.npc.findIndex((n,i)=>Math.abs(npcX(c,i)-hero.x)<26),at=hero.x>GATE-50,nx=r.npc.findIndex((n,i)=>!S.quiz[who(c,i)]);
+ const c=S.ch,r=ROAD[c];let near=r.npc.findIndex((n,i)=>Math.abs(npcX(c,i)-hero.x)<26),at=hero.x>GATE-50&&enough(c),nx=enough(c)?-1:r.npc.findIndex((n,i)=>!S.quiz[who(c,i)]);
  const key=[near,at,nx,!!goal].join();if(key===actKey)return;actKey=key;
  const b=[];
  if(at)b.push(`<button class="go" id="act">${S.done>c?'Replay: ':''}${r.foe}</button>`);
@@ -962,7 +963,7 @@ function quizDone(){
  const c=G.ch,i=G.npc,n=ROAD[c].npc[i],k=who(c,i),first=!S.quiz[k];G.over=1;S.run=null;S.quiz[k]=1;if(first){S.gold+=3;S.xp+=100}save();hud();play('coin');say(G.miss.length?'Quiz passed!':'Perfect!');
  const nx=ROAD[c].npc.findIndex((_,j)=>!S.quiz[who(c,j)]),back=f=>{enter(c,npcX(c,i)-20);f&&f()};
  panel(`<div class="in"><h2 tabindex="-1">${esc(cap(the(n[0])))}: ${G.miss.length?'you got it in the end!':'you got every one!'}</h2><p class="body">${G.right} right out of ${G.tries}.${first?' You earned 3 coins.':''} ${nx<0?'You passed everyone\'s quiz here. Time for the challenge!':`${met(c)} of ${ROAD[c].npc.length} people done at this stop.`}</p>${G.miss.length?`<p class="body"><b>Look at this again:</b> ${[...new Set(G.miss.map(m=>C[topicOf(m)]?.e||C[m].e))].map(esc).join(' ')}</p>`:''}<div class="row"><button class="go" id="gn">${nx<0?'Walk to the challenge':'Walk to '+esc(the(ROAD[c].npc[nx][0]))}</button><button id="qa">Try the quiz again</button><button id="bk2">Look around</button></div></div>`,'won');
- $('gn').onclick=()=>back(()=>{goal=nx<0?{x:GATE-18,f:gate}:{x:npcX(c,nx)-20,f:()=>speak(nx)}});$('qa').onclick=()=>quiz(c,i);$('bk2').onclick=()=>back();$('gn').focus({preventScroll:true});
+ $('gn').onclick=()=>back(()=>{const n2=enough(c)?-1:ROAD[c].npc.findIndex((n,i)=>!S.quiz[who(c,i)]);goal=n2<0?{x:GATE-18,f:gate}:{x:npcX(c,n2)-20,f:()=>speak(n2)}});$('qa').onclick=()=>quiz(c,i);$('bk2').onclick=()=>back();$('gn').focus({preventScroll:true});
 }
 
 // ---- pages ----
