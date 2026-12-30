@@ -116,7 +116,7 @@ textarea{width:100%;min-height:110px;border:4px solid var(--ink);padding:11px;fo
 <div id="hud" hidden></div>
 <div id="say" class="px" aria-live="polite"></div>
 <div id="pad"><div class="row"><button id="pl" aria-label="Walk left"><svg viewBox="0 0 12 12"><path d="M9 1v10H7v-1H6V9H5V8H4V7H3V5h1V4h1V3h1V2h1V1z" fill="#1d1a2f"/></svg></button><button id="pr" aria-label="Walk right"><svg viewBox="0 0 12 12"><path d="M3 1v10h2v-1h1V9h1V8h1V7h1V5H8V4H7V3H6V2H5V1z" fill="#1d1a2f"/></svg></button></div><button id="pj" aria-label="Jump"><svg viewBox="0 0 12 12"><path d="M1 9h10V7h-1V6H9V5H8V4H7V3H5v1H4v1H3v1H2v1H1z" fill="#1d1a2f"/></svg></button></div>
-<div id="title"><h1>Liberty Road</h1><p id="when"></p><div id="diffs"></div><div class="row"><button class="go" id="begin">Start your journey</button></div><div class="row"><button id="tparty">Play with friends</button><button id="tnet">Play online</button><button id="tstory">Story</button><button id="tmap">Map</button><button id="tjour">Journal</button><button id="tsch">Schoolhouse</button><button class="snd"></button><button class="mus">Music on</button><button class="voc">Voices on</button><button id="reset">Reset game</button></div></div>
+<div id="title"><h1>Liberty Road</h1><p id="when"></p><div id="diffs"></div><div class="row"><button class="go" id="begin">Start your journey</button></div><div class="row"><button id="tnet">Play online</button><button id="tstory">Story</button><button id="tmap">Map</button><button id="tjour">Journal</button><button id="tsch">Schoolhouse</button><button class="snd"></button><button class="mus">Music on</button><button class="voc">Voices on</button><button id="reset">Reset game</button></div></div>
 </div>
 <div id="panel" hidden></div>
 </div>
@@ -1108,7 +1108,7 @@ $('page').addEventListener('submit',e=>{if(e.target.id!=='pfill')return;e.preven
 $('page').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.pn){pCount=+t.dataset.pn;pSetup()}else if(t.id==='pgo')pStart();else if(t.id==='pnew')pSetup();else if(t.dataset.pa!==undefined)pAnswer(t.dataset.pa);else if(t.id==='pnx')P.next();else if(t.id==='pend')pWin(null)});
 addEventListener('keydown',e=>{if($('page').hidden||!P||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const b=$('page').querySelectorAll('[data-pa]')[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}});
-$('tparty').onclick=()=>pSetup();
+
 
 // ---- online: each person on their own device. One hosts and the others join with a room code. ----
 // No chat and no typed names: players are only ever shown as made-up character names.
