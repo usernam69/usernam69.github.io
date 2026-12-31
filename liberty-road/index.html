@@ -97,6 +97,10 @@ button{transition:background-color .25s,color .25s}
 .ch.right{background:var(--okbg);font-weight:700}.ch.wrong{background:var(--badbg)}
 .ln{border:0;border-bottom:4px solid var(--ink);background:var(--mist);padding:10px 12px;width:min(100%,340px);font-size:18px;border-radius:0}
 textarea{width:100%;min-height:110px;border:4px solid var(--ink);padding:11px;font-size:17px;background:#fff;border-radius:0}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;list-style:none;margin:10px 0 26px;padding:0}.shop li{background:#fff;border:3px solid var(--ink);padding:14px;display:flex;flex-direction:column;gap:6px}.shop h2,.shop p{margin:0}.shop button{margin-top:auto}
+.tw{overflow-x:auto;margin-bottom:24px}.tw table{border-collapse:collapse;background:#fff;width:100%;font-size:15px}.tw th,.tw td{border:2px solid var(--ink);padding:6px 10px;text-align:left;vertical-align:top}
+#tcodes{font:inherit;padding:8px 12px;border:3px solid var(--ink);display:block;width:100%;box-sizing:border-box;margin:12px 0;font-size:13px}
+#newp input,#code{font:inherit;padding:8px 12px;border:3px solid var(--ink)}#code{display:block;width:100%;box-sizing:border-box;margin:12px 0;font-size:13px;word-break:break-all}
 .mk{padding:10px 14px;margin-top:8px}.mk.y{background:var(--okbg)}.mk.n{background:var(--badbg)}.mk.w{background:#fff0c4}
 .es{background:#fff;margin-bottom:8px}.es summary{cursor:pointer;padding:13px 16px;font-weight:700}.es>div{padding:0 16px 16px;display:grid;gap:8px;justify-items:start}.pts{list-style:none;padding:0;margin:0;width:100%}.pt{display:flex;gap:12px;padding:8px 6px}.tally{font-weight:700;color:var(--ok)}
 #panel .opts>*{animation:pop .35s backwards cubic-bezier(.3,1.5,.5,1)}#panel .opts>:nth-child(2){animation-delay:.06s}#panel .opts>:nth-child(3){animation-delay:.12s}#panel .opts>:nth-child(4){animation-delay:.18s}#panel .opts>.right{animation:yes .4s}#panel .opts>.wrong{animation:no .4s}
@@ -116,7 +120,7 @@ textarea{width:100%;min-height:110px;border:4px solid var(--ink);padding:11px;fo
 <div id="hud" hidden></div>
 <div id="say" class="px" aria-live="polite"></div>
 <div id="pad"><div class="row"><button id="pl" aria-label="Walk left"><svg viewBox="0 0 12 12"><path d="M9 1v10H7v-1H6V9H5V8H4V7H3V5h1V4h1V3h1V2h1V1z" fill="#1d1a2f"/></svg></button><button id="pr" aria-label="Walk right"><svg viewBox="0 0 12 12"><path d="M3 1v10h2v-1h1V9h1V8h1V7h1V5H8V4H7V3H6V2H5V1z" fill="#1d1a2f"/></svg></button></div><button id="pj" aria-label="Jump"><svg viewBox="0 0 12 12"><path d="M1 9h10V7h-1V6H9V5H8V4H7V3H5v1H4v1H3v1H2v1H1z" fill="#1d1a2f"/></svg></button></div>
-<div id="title"><h1>Liberty Road</h1><p id="when"></p><div id="diffs"></div><div class="row"><button class="go" id="begin">Start your journey</button></div><div class="row"><button id="tnet">Play online</button><button id="tstory">Story</button><button id="tmap">Map</button><button id="tjour">Journal</button><button id="tsch">Schoolhouse</button><button class="snd"></button><button class="mus">Music on</button><button class="voc">Voices on</button><button id="reset">Reset game</button></div></div>
+<div id="title"><h1>Liberty Road</h1><p id="when"></p><div id="diffs"></div><div class="row"><button class="go" id="begin">Start your journey</button></div><div class="row"><button id="tplayer">Player</button><button id="tteach">Teacher</button><button id="tnet">Play online</button><button id="tstory">Story</button><button id="tmap">Map</button><button id="tjour">Journal</button><button id="tsch">Schoolhouse</button><button class="snd"></button><button class="mus">Music on</button><button class="voc">Voices on</button><button id="reset">Reset game</button></div></div>
 </div>
 <div id="panel" hidden></div>
 </div>
@@ -685,13 +689,15 @@ const UNSAID={otis:[2],sons:[0],wash:[2],arnold:[2],paris:[2]},said=(id,v)=>!UNS
 function quizCards(c,i){const t=ROAD[c].npc[i][3];return shuf(t.flatMap(id=>{const v=shuf(C[id].q.map((_,v)=>({id,v})).filter(x=>said(id,x.v)));return t.length>1?v.slice(0,2):v})).slice(0,6)}
 
 // ---- saved progress ----
-const KEY='libertyroad1';
-let S={done:0,ch:0,st:{},talk:{},heard:{},quiz:{},read:{},coins:{},spies:{},gold:0,xp:0,m:{},weak:[],tot:[0,0],best:{},test:null,essay:{},tick:{},snd:true,vo:true,mus:true,diff:'medium',run:null,seen:false};
+// players on this device. The first one keeps the old key, so earlier progress is not lost.
+const PKEY='libertyroad_players';let P0={cur:0,list:[{id:0,name:'Player 1'}]};try{const p=JSON.parse(localStorage.getItem(PKEY));if(p?.list?.length)P0=p}catch{}
+const PL=P0,keyOfPlayer=id=>id?'libertyroad1_'+id:'libertyroad1';let KEY=keyOfPlayer(PL.cur);
+let S={done:0,ch:0,st:{},talk:{},heard:{},quiz:{},read:{},coins:{},spies:{},gold:0,xp:0,m:{},weak:[],tot:[0,0],best:{},test:null,essay:{},tick:{},snd:true,vo:true,mus:true,diff:'medium',run:null,seen:false,up:{},bag:{}};
 const FRESH=JSON.stringify(S);
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const load=()=>{Object.assign(S,JSON.parse(FRESH));try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const RENAMED={"0-Clara": "0-George Washington", "0-Will the woodsman": "0-Daniel Boone", "1-Mrs. Harlow": "1-Benjamin Franklin", "1-Peter": "1-James Otis", "1-Ellen from Virginia": "1-Patrick Henry", "2-Private Hobbs": "2-Captain Thomas Preston", "2-Abby the printer": "2-Paul Revere", "3-Gus the barrel maker": "3-Samuel Adams", "4-Clerk Oliver": "4-John Adams", "4-Kit the drummer": "4-John Hancock", "4-Caleb the recruit": "4-George Washington", "4-Farmer Ames": "4-Paul Revere", "5-Jack the sailor": "5-Benjamin Franklin", "5-May the bookseller": "5-Thomas Paine", "5-Clerk Webb": "5-Thomas Jefferson", "6-Marie": "6-Marquis de Lafayette", "7-Mack the gunner": "7-General Cornwallis", "7-Lucy the messenger": "7-Benjamin Franklin"};
 for(const o of[S.heard,S.quiz])for(const[a,b]of Object.entries(RENAMED))if(o[a]!==undefined){o[b]=o[a];delete o[a]}
-S.weak=S.weak.filter(i=>C[i]);if(S.test&&!S.test.q?.every(q=>C[q.id]))S.test=null;if(S.run&&(!S.run.q?.every(q=>C[q.id])||(S.run.npc!==undefined&&!S.run.q.every(c=>ROAD[S.run.ch].npc[S.run.npc]?.[3].includes(c.id)&&said(c.id,c.v%C[c.id].q.length)))))S.run=null;
+S.weak=S.weak.filter(i=>C[i]);if(S.test&&!S.test.q?.every(q=>C[q.id]))S.test=null;if(S.run&&(!S.run.q?.every(q=>C[q.id])||(S.run.npc!==undefined&&!S.run.q.every(c=>ROAD[S.run.ch].npc[S.run.npc]?.[3].includes(c.id)&&said(c.id,c.v%C[c.id].q.length)))))S.run=null;};load();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 function learn(id,ok,clean){const t=topicOf(id);if(bankSet.has(t))S.m[t]=ok?(clean?Math.min(2,(S.m[t]||0)+1):S.m[t]||0):0}
 const need=i=>S.m[i]===undefined?.5:S.m[i],byNeed=()=>shuf(IDS).sort((a,b)=>need(a)-need(b));
@@ -769,7 +775,7 @@ function frame(t){
 function world(dt){
  const c=S.ch,on=!talk&&$('panel').dataset.k!=='gate';let d=0;
  if(on){if(keys.l)d=-1;if(keys.r)d=1;if(d)goal=null;if(goal!==null){d=Math.sign(goal.x-hero.x);if(Math.abs(goal.x-hero.x)<3){d=0;const f=goal.f;goal=null;f&&f()}}}
- if(d){const run=keys.s?1.8:1;let step=dt*.095*run;if(goal)step=Math.min(step,Math.abs(goal.x-hero.x));hero.dir=d;hero.x=Math.max(14,Math.min(GATE-16,hero.x+d*step));hero.walk+=dt*run;if(run>1&&!hero.y&&Math.random()<.2&&!calm.matches)parts.push({x:hero.x-cam-d*8,y:GY,vx:-d*.6,vy:-.6,c:'#d9b98a',l:300})}
+ if(d){const run=keys.s?1.8:1;let step=dt*.095*run*(S.up.boots?1.35:1);if(goal)step=Math.min(step,Math.abs(goal.x-hero.x));hero.dir=d;hero.x=Math.max(14,Math.min(GATE-16,hero.x+d*step));hero.walk+=dt*run;if(run>1&&!hero.y&&Math.random()<.2&&!calm.matches)parts.push({x:hero.x-cam-d*8,y:GY,vx:-d*.6,vy:-.6,c:'#d9b98a',l:300})}
  if(on&&keys.j&&hero.y===0){hero.vy=3.1;play('jump')}
  if(hero.vy||hero.y){hero.y+=hero.vy*dt/16;hero.vy-=.16*dt/16;if(hero.y<=0){hero.y=0;hero.vy=0;burst(hero.x-cam,GY,['#d9b98a','#fff4d6'],7,1)}}
  const tc=Math.max(0,Math.min(LEN-W,hero.x-W*.42));cam=W>=LEN?0:Math.abs(tc-cam)>200?tc:cam+(tc-cam)*Math.min(1,dt*.008);
@@ -779,6 +785,7 @@ function world(dt){
  // the challenge at the end of the road
  const gx=GATE-cam+26,r=ROAD[c];R('#5a3820',gx-34,GY-34,3,34);R(INK,gx-52,GY-46,38,17);R(S.done>c?'#2f9a5f':'#ffc83d',gx-51,GY-45,36,15);R(INK,gx-44,GY-39,16,3);R(INK,gx-28,GY-41,3,7);R(INK,gx-25,GY-39,3,3);
  if(r.foe==='King George III')put(king(1),gx+14,GY+1);else if(r.look)put(person(r.look),gx+12,GY+1,1);else if(r.k==='ride')put(horse({coat:'#2b4fa8'},'#8a4b22',0,0),gx+22,GY+1,1);else if(r.k==='toss')for(const[a,b]of[[4,0],[20,0],[12,12]])put(crateS(),gx+a,GY-b);else paper(gx-2,GY-50,34,44,.4,r.k);
+ stall(SHOPX-cam);
  r.npc.forEach((n,i)=>{const x=npcX(c,i)-cam,chat=talk&&talk.i===i,near=!talk&&Math.abs(npcX(c,i)-hero.x)<70,k=who(c,i),flip=hero.x<npcX(c,i),hop=S.quiz[k]&&near&&T?Math.abs(Math.sin(T/170))*6:Math.floor(T/600+i)%2,pose=chat?(Math.floor(T/200)%3?0:4):near&&!S.quiz[k]&&T&&Math.floor(T/240)%2?4:0;put(person(n[1],pose),x,GY+1-hop,flip);if(x<-30||x>W+30)return;eyes(n[1],x,GY+1-hop,flip,i);const y=GY-55;
   if(chat){R(INK,x-11,y-2,23,12);R('#fff',x-10,y-1,21,10);R(INK,x-2,y+10,4,2);for(let d=0;d<3;d++)R(INK,x-6+d*5,y+3-(Math.floor(T/160)%3===d?2:0),3,3);return}
   if(S.quiz[k]){R(INK,x-6,y,13,12);R('#2f9a5f',x-5,y+1,11,10);R('#fff',x-3,y+5,2,2);R('#fff',x-2,y+7,2,2);R('#fff',x,y+5,2,2);R('#fff',x+2,y+3,2,2)}
@@ -827,7 +834,7 @@ function duel(dt,t){
 }
 // difficulty: hearts you start with, and how many questions pass before a missed one comes back
 const DIF={baby:{name:'Baby',hp:8,back:1,note:'Lots of hearts, and missed questions come back fast.'},easy:{name:'Easy',hp:6,back:2,note:'Extra hearts for a gentle start.'},medium:{name:'Medium',hp:4,back:3,note:'The standard game.'},hard:{name:'Hard',hp:3,back:5,note:'Few hearts, and missed questions wait longer to return.'}};
-const ROAD_HP_OF=()=>DIF[S.diff].hp;
+const ROAD_HP_OF=()=>DIF[S.diff].hp+(S.up.heart||0),bonus=()=>S.up.bag?2:0;
 const diffBtns=()=>`<div class="row diffs" role="group" aria-label="Difficulty">${Object.entries(DIF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}" class="${S.diff===k?'go':''}">${d.name}</button>`).join('')}</div><p class="lead" id="dnote">${DIF[S.diff].note}</p>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-diff]');if(!b)return;S.diff=b.dataset.diff;save();document.querySelectorAll('[data-diff]').forEach(x=>{const on=x.dataset.diff===S.diff;x.setAttribute('aria-pressed',on);x.className=on?'go':''});$('dnote').textContent=DIF[S.diff].note});
 $('diffs').innerHTML=diffBtns();
@@ -837,7 +844,7 @@ const say=t=>{const s=$('say');s.textContent=t;s.classList.remove('on');void s.o
 const mult=()=>G.streak>=10?4:G.streak>=6?3:G.streak>=3?2:1;
 function hud(){
  const h=$('hud');h.hidden=mode==='title';
- if(mode==='world')h.innerHTML=`<div class="tag">${ROAD[S.ch].name} <b>${ROAD[S.ch].when}</b></div><div class="row"><div class="tag">People <b>${met(S.ch)}/${ROAD[S.ch].npc.length}</b> Coins <b>${S.gold}</b></div><button class="ic" data-pg="map">Map</button><button class="ic" data-pg="journal">Journal</button><button class="ic" data-home>Home</button></div>`;
+ if(mode==='world')h.innerHTML=`<div class="tag">${ROAD[S.ch].name} <b>${ROAD[S.ch].when}</b></div><div class="row"><div class="tag">People <b>${met(S.ch)}/${ROAD[S.ch].npc.length}</b> Coins <b>${S.gold}</b></div><button class="ic" data-pg="shop">Shop</button><button class="ic" data-pg="map">Map</button><button class="ic" data-pg="journal">Journal</button><button class="ic" data-home>Home</button></div>`;
  if(mode==='duel'){const left=G.total-G.done.length,k=kind(),w=k==='duel'?100*left/G.total:100-100*left/G.total;const old=h.querySelector('.foe i')?.style.width;
   h.innerHTML=`<div class="tag" ${isQuiz()?'hidden':''}><span class="hp" role="img" aria-label="${G.hp} of ${ROAD_HP_OF()} hearts">${Array.from({length:ROAD_HP_OF()},(_,i)=>`<i class="${i<G.hp?'on':''}"></i>`).join('')}</span></div><div class="foe">${isQuiz()?label(G):G.ids?'King George III':ROAD[G.ch].foe}: ${left} to go${G.back.length?`, ${G.back.length} to win back`:''}<div><i style="width:${old||w+'%'}"></i></div></div><div class="tag">${fmt(G.score)} <span>Streak ${G.streak}</span><b>x${mult()}</b></div>`;
   h.insertAdjacentHTML('beforeend','<button class="ic home" data-home>Home</button>');
@@ -852,10 +859,11 @@ function enter(ch,x){if(!S.seen)return tell(()=>enter(ch,x));S.ch=ch;GATE=npcX(c
 let actKey='';
 function action(){
  const c=S.ch,r=ROAD[c];let near=r.npc.findIndex((n,i)=>Math.abs(npcX(c,i)-hero.x)<26),at=hero.x>GATE-50&&enough(c),nx=enough(c)?-1:r.npc.findIndex((n,i)=>!S.quiz[who(c,i)]);
- const key=[near,at,nx,!!goal].join();if(key===actKey)return;actKey=key;
+ const shop=Math.abs(hero.x-SHOPX)<24,key=[near,at,nx,!!goal,shop].join();if(key===actKey)return;actKey=key;
  const b=[];
  if(at)b.push(`<button class="go" id="act">${S.done>c?'Replay: ':''}${r.foe}</button>`);
  else if(near>=0)b.push(`<button class="go" id="act">Talk to ${the(r.npc[near][0])}</button>`);
+ if(shop&&!at&&near<0)b.push(`<button class="go" data-pg="shop">Open the shop</button>`);
  if(!goal){if(nx>=0&&nx!==near)b.push(`<button id="walk">Walk to ${the(r.npc[nx][0])}</button>`);else if(!at&&nx<0)b.push(`<button id="walk">Walk to the challenge</button>`)}
  const tip=goal?'Walking...':touch.matches?'Use the arrows to walk and jump for coins.':'Arrow keys to walk, left Shift to sprint, space to jump, Enter to talk.';
  panel(`<div class="act"><span>${tip}</span><div class="row">${b.join('')}</div></div>`,'act');
@@ -899,7 +907,7 @@ function ask(){
  if(ty==='x'){cur.a=q[2];o=shuf([q[2],...shuf(MATCH.filter(m=>m[2]===q[3]&&m[0]!==q[2]).map(m=>m[0])).slice(0,5)]);cls='three crates'}
  if(ty==='s')o=q[2],cur.a=q[2][q[3]],cls=o.length===3?'three':'';if(ty==='o')o=shuf([q[2],q[3]]),cur.a=q[2];if(ty==='f')cur.a=q[2][0],cur.acc=q[2];
  const [l1,l2]=q[1].split('\n'),spy=ty==='f'||o.length>2;
- panel(`<div class="in"><p class="kind">${KIND[ty]}${G.back.includes(c.id)?'. You missed this one, so win it back!':''}${l2?'. '+esc(l1):''}</p><h2 class="q" tabindex="-1">${esc(l2||q[1]).replace('___','<span aria-label="blank">_______</span>')}</h2>${ty==='f'?`<form id="fill"><input id="ans" aria-label="Your answer" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go">Check</button><button type="button" id="idk">I don't know</button></form><p id="clue" hidden></p>`:`<div class="opts ${cls}">${o.map((t,i)=>`<button data-o="${esc(t)}" class="${ty==='x'?'crate':''}"><kbd>${i+1}</kbd><span>${esc(t)}</span></button>`).join('')}</div>`}<div class="aid">${spy?`<button class="gold" id="spy" ${S.gold<5||!spiesLeft(G.ch)?'disabled':''}>Hire a spy (5 coins)</button><span>${ty==='f'?'Gives you a clue.':'Crosses out wrong answers.'} ${spyNote()}</span>`:''}<button id="quit">Leave</button></div><div id="fbw" aria-live="polite"></div></div>`,'ask');
+ panel(`<div class="in"><p class="kind">${KIND[ty]}${G.back.includes(c.id)?'. You missed this one, so win it back!':''}${l2?'. '+esc(l1):''}</p><h2 class="q" tabindex="-1">${esc(l2||q[1]).replace('___','<span aria-label="blank">_______</span>')}</h2>${ty==='f'?`<form id="fill"><input id="ans" aria-label="Your answer" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go">Check</button><button type="button" id="idk">I don't know</button></form><p id="clue" hidden></p>`:`<div class="opts ${cls}">${o.map((t,i)=>`<button data-o="${esc(t)}" class="${ty==='x'?'crate':''}"><kbd>${i+1}</kbd><span>${esc(t)}</span></button>`).join('')}</div>`}<div class="aid">${spy?`<button class="gold" id="spy" ${S.gold<5||!spiesLeft(G.ch)?'disabled':''}>Hire a spy (5 coins)</button><span>${ty==='f'?'Gives you a clue.':'Crosses out wrong answers.'} ${spyNote()}</span>`:''}${items()}<button id="quit">Leave</button></div><div id="fbw" aria-live="polite"></div></div>`,'ask');
  if(ty==='f'&&!touch.matches)$('ans').focus({preventScroll:true});else $('panel').querySelector('h2').focus({preventScroll:true});
 }
 $('panel').addEventListener('click',e=>{
@@ -916,11 +924,11 @@ function answer(v,el){
  G.tries++;S.tot[1]++;const sk=c.id+'#'+c.v,id1=!G.seen.some(s=>s.split('#')[0]===c.id),f1=!G.seen.includes(sk);if(f1)G.seen.push(sk);G.q.shift();let msg,set=0;
  if(ok){G.right++;S.tot[0]++;G.streak++;G.best=Math.max(G.best,G.streak);const gain=100*mult();G.score+=gain;S.xp+=gain;learn(c.id,true,id1&&!cur.aid);G.back=G.back.filter(i=>i!==c.id);G.done.push(c.id);if(f1){G.first++;if(!G.miss.includes(c.id))S.weak=S.weak.filter(i=>i!==c.id)}
   msg='+'+gain;if([3,6,10].includes(G.streak))msg=`${G.streak} in a row! x${mult()}`;if(G.streak%3===0){S.gold++;if(G.hp<ROAD_HP_OF())G.hp++}
- }else{G.streak=0;learn(c.id,false);if(!G.miss.includes(c.id))G.miss.push(c.id);if(!G.back.includes(c.id))G.back.push(c.id);if(!S.weak.includes(c.id))S.weak.push(c.id);
+ }else{const sh=G.shield&&k!=='quiz';if(sh)G.shield=0;else G.streak=0;learn(c.id,false);if(!G.miss.includes(c.id))G.miss.push(c.id);if(!G.back.includes(c.id))G.back.push(c.id);if(!S.weak.includes(c.id))S.weak.push(c.id);
   // spaced repetition: comes back 3 or 4 cards later, asked a different way
   G.q.splice(Math.min(G.q.length,DIF[S.diff].back+(Math.random()*2|0)),0,{id:c.id,v:(()=>{let v=c.v;do v=(v+1)%x.q.length;while(isQuiz()&&!said(c.id,v));return v})()});
   msg={duel:'Ouch!',press:'Ink spill!',toss:'Dropped it!',ride:'They\'re gaining!',sign:'Ink blot!',quiz:'Not quite!'}[k];
-  if(k!=='quiz'&&--G.hp<=0){set=1;G.hp=ROAD_HP_OF();G.done.splice(-2).forEach(i=>G.q.push(card(i)));msg='Knocked back!'}}
+  if(sh)msg='Shield held!';else if(k!=='quiz'&&--G.hp<=0){set=1;G.hp=ROAD_HP_OF();G.done.splice(-2).forEach(i=>G.q.push(card(i)));msg='Knocked back!'}}
  save();$('flash').className='';void $('flash').offsetWidth;$('flash').className=ok?'y':'n';play(ok?'ok':'no');say(msg);
  if(ok){A.jump=now;if(k==='duel'){A.shot={ok:1,t:now};A.foeHit=now+400;if(G.ch>5||G.ids)play('boom');setTimeout(()=>{if(G&&mode==='duel'){burst(W*.76,GY-26,['#ffc83d','#fff','#d63a2a'],18,2);if(mult()>1)A.quake=performance.now()}},400)}if(k==='toss'){A.shot={ok:1,t:now};play('splash')}if(k==='ride')play('ride');if(k==='quiz')burst(W*.7,GY-34,['#ffc83d','#fff','#2be08a'],14);if(k==='press'||k==='sign')burst(W*.7,GY-60,['#ffc83d','#fff'],12)}
  else{if(k==='duel'){A.shot={ok:0,t:now};A.meHit=now+400}else A.meHit=now;A.quake=now}
@@ -932,14 +940,14 @@ function answer(v,el){
 $('panel').addEventListener('focusin',()=>{});
 function finish(){
  cur=null;if(isQuiz())return quizDone();const c=G.ch,a=Math.round(100*G.right/G.tries),st=a>=90?3:a>=70?2:1,first=!G.ids&&S.done<=c;G.over=1;S.run=null;
- const pay=first?10:0;S.gold+=pay;if(!G.ids){delete S.spies[c];S.st[c]=Math.max(S.st[c]||0,st);S.done=Math.max(S.done,c+1);S.best[c]=Math.max(S.best[c]||0,G.score)}save();hud();play('win');say(G.ids?'Well done!':c===7?'You won the war!':'Victory!');
+ const pay=first?10+bonus():0;S.gold+=pay;if(!G.ids){delete S.spies[c];S.st[c]=Math.max(S.st[c]||0,st);S.done=Math.max(S.done,c+1);S.best[c]=Math.max(S.best[c]||0,G.score)}save();hud();play('win');say(G.ids?'Well done!':c===7?'You won the war!':'Victory!');
  panel(`<div class="act"><b>${G.ids?'You won them all back.':ROAD[c].foe+(ROAD[c].k==='duel'?' is beaten!':': done!')}${pay?` You earned ${pay} coins!`:''}</b><button class="go" id="res">See your results</button></div>`,'won');$('res').onclick=()=>result(a,st,first);$('res').focus({preventScroll:true});
 }
 
 function quizDone(){
- const c=G.ch,i=G.npc,n=ROAD[c].npc[i],k=who(c,i),first=!S.quiz[k];G.over=1;S.run=null;S.quiz[k]=1;if(first){S.gold+=3;S.xp+=100}save();hud();play('coin');say(G.miss.length?'Quiz passed!':'Perfect!');
+ const c=G.ch,i=G.npc,n=ROAD[c].npc[i],k=who(c,i),first=!S.quiz[k];G.over=1;S.run=null;S.quiz[k]=1;if(first){S.gold+=3+bonus();S.xp+=100}save();hud();play('coin');say(G.miss.length?'Quiz passed!':'Perfect!');
  const nx=ROAD[c].npc.findIndex((_,j)=>!S.quiz[who(c,j)]),back=f=>{enter(c,npcX(c,i)-20);f&&f()};
- panel(`<div class="in"><h2 tabindex="-1">${esc(cap(the(n[0])))}: ${G.miss.length?'you got it in the end!':'you got every one!'}</h2><p class="body">${G.right} right out of ${G.tries}.${first?' You earned 3 coins.':''} ${nx<0?'You passed everyone\'s quiz here. Time for the challenge!':`${met(c)} of ${ROAD[c].npc.length} people done at this stop.`}</p>${G.miss.length?`<p class="body"><b>Look at this again:</b> ${[...new Set(G.miss.map(m=>C[topicOf(m)]?.e||C[m].e))].map(esc).join(' ')}</p>`:''}<div class="row"><button class="go" id="gn">${nx<0?'Walk to the challenge':'Walk to '+esc(the(ROAD[c].npc[nx][0]))}</button><button id="qa">Try the quiz again</button><button id="bk2">Look around</button></div></div>`,'won');
+ panel(`<div class="in"><h2 tabindex="-1">${esc(cap(the(n[0])))}: ${G.miss.length?'you got it in the end!':'you got every one!'}</h2><p class="body">${G.right} right out of ${G.tries}.${first?` You earned ${3+bonus()} coins.`:''} ${nx<0?'You passed everyone\'s quiz here. Time for the challenge!':`${met(c)} of ${ROAD[c].npc.length} people done at this stop.`}</p>${G.miss.length?`<p class="body"><b>Look at this again:</b> ${[...new Set(G.miss.map(m=>C[topicOf(m)]?.e||C[m].e))].map(esc).join(' ')}</p>`:''}<div class="row"><button class="go" id="gn">${nx<0?'Walk to the challenge':'Walk to '+esc(the(ROAD[c].npc[nx][0]))}</button><button id="qa">Try the quiz again</button><button id="bk2">Look around</button></div></div>`,'won');
  $('gn').onclick=()=>back(()=>{const n2=enough(c)?-1:ROAD[c].npc.findIndex((n,i)=>!S.quiz[who(c,i)]);goal=n2<0?{x:GATE-18,f:gate}:{x:npcX(c,n2)-20,f:()=>speak(n2)}});$('qa').onclick=()=>quiz(c,i);$('bk2').onclick=()=>back();$('gn').focus({preventScroll:true});
 }
 
@@ -1009,7 +1017,7 @@ function cutscene(t){
 }
 
 // ---- title ----
-function title(){netLeave();$('diffs').innerHTML=diffBtns();mode='title';G=null;talk=null;panel('');$('hud').hidden=true;$('pad').classList.remove('on');$('page').hidden=true;$('title').hidden=false;sndLabel();
+function title(){netLeave();$('tplayer').textContent='Player: '+me().name;$('diffs').innerHTML=diffBtns();mode='title';G=null;talk=null;panel('');$('hud').hidden=true;$('pad').classList.remove('on');$('page').hidden=true;$('title').hidden=false;sndLabel();
  const n=new Date(),d=Math.round((new Date(2027,0,5)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
  $('when').textContent=(d>1?`Your test is Tuesday, January 5. ${d} days to go.`:d===1?'Your test is tomorrow. Good luck!':d===0?'Test day. Good luck!':'Walk the road from 1754 to 1783.');
  $('begin').textContent=S.run?`Keep going: ${label(S.run)}`:S.done>7?'Walk the road again':S.done||Object.keys(S.heard).length?`Continue: ${ROAD[S.ch].name}`:'Start your journey'}
@@ -1029,7 +1037,7 @@ addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;const inp=/INPUT|TEXTAREA/.test(e.target.tagName);
  if(!$('page').hidden){if(e.key==='Escape')close();return}
  if(e.code==='ShiftLeft')keys.s=1;
- if(mode==='world'&&!talk&&$('panel').dataset.k==='act'){const k=KEYS[e.key];if(k){keys[k]=1;e.preventDefault()}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){($('act')||$('walk'))?.click();e.preventDefault()}}
+ if(mode==='world'&&!talk&&$('panel').dataset.k==='act'){const k=KEYS[e.key];if(k){keys[k]=1;e.preventDefault()}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){($('act')||$('panel').querySelector('[data-pg=shop]')||$('walk'))?.click();e.preventDefault()}}
  if(mode==='duel'&&!busy&&!inp){const b=$('panel').querySelectorAll('[data-o]')[+e.key-1];if(b&&!b.disabled){e.preventDefault();answer(b.dataset.o,b)}}
 });
 addEventListener('keyup',e=>{if(e.code==='ShiftLeft')keys.s=0;const k=KEYS[e.key];if(k)keys[k]=0});addEventListener('blur',()=>keys={});
@@ -1176,6 +1184,67 @@ $('page').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)
  else if(a==='again'){N.list.forEach(p=>{p.steps=p.right=p.tries=0});N.deck=[];N.miss=[];netNext()}});
 addEventListener('keydown',e=>{if($('page').hidden||!N||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const b=$('page').querySelectorAll('[data-na]')[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}});
 $('tnet').onclick=()=>netHome();
+
+// ---- the shop ----
+const SHOPX=105,UP=[['heart','Higher max lives','One more life (heart) in every boss fight, for good. Buy it up to four times.',[30,45,60,80]],['boots','Running boots','Walk and sprint faster.',[20]],['bag','Coin bag','Every new quiz and boss win pays 2 more coins.',[25]]],
+ITEMS=[['tea','Extra life','Use in a boss fight to get one lost heart back.',6],['shield','Shield','Use in a boss fight. Your next miss costs no heart and keeps your streak.',8]];
+function stall(x){R('#5a3820',x-20,GY-34,3,34);R('#5a3820',x+17,GY-34,3,34);for(let i=0;i<6;i++)R(i%2?'#fff4d6':'#d63a2a',x-24+i*8,GY-44,8,10);R(INK,x-25,GY-45,50,2);R('#8d4f27',x-22,GY-16,44,16);R(INK,x-22,GY-17,44,2);for(const[a,c]of[[-14,'#ffc83d'],[-2,'#2f9a5f'],[10,'#2b4fa8']]){R(INK,x+a-1,GY-25,8,8);R(c,x+a,GY-24,6,7)}g.font='700 9px "Pixelify Sans",monospace';g.textAlign='center';g.fillStyle=INK;g.fillText('SHOP',x,GY-5);g.fillStyle='#ffe27a';g.fillText('SHOP',x,GY-6)}
+function shopPage(note=''){
+ const card=(name,text,extra,btn)=>`<li><h2>${name}</h2><p>${text}</p><p><b>${extra}</b></p>${btn}</li>`,buy=(k,cost)=>`<button class="gold" data-buy="${k}" ${S.gold<cost?'disabled':''}>Buy (${cost} coins)</button>`;
+ page(head('The shop',`You have ${S.gold} coins. Earn more by picking them up on the road, passing quizzes and beating bosses.`)+`<p role="status"><b>${note}</b></p><h2>Upgrades (yours for good)</h2><ul class="shop">${UP.map(([k,n,t,cost])=>{const lv=S.up[k]||0;return card(n,t,cost.length>1?`Level ${lv} of ${cost.length}`:lv?'Owned':'Not owned yet',lv<cost.length?buy(k,cost[lv]):'<button disabled>Bought</button>')}).join('')}</ul><h2>Items (one use each)</h2><ul class="shop">${ITEMS.map(([k,n,t,cost])=>card(n,t,`You have ${S.bag[k]||0}`,buy(k,cost))).join('')}</ul>`);
+}
+PAGES.shop=()=>shopPage();
+$('page').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy,u=UP.find(x=>x[0]===k),it=ITEMS.find(x=>x[0]===k),lv=S.up[k]||0,cost=u?u[3][lv]:it[3];
+ if(cost===undefined||S.gold<cost)return;S.gold-=cost;if(u)S.up[k]=lv+1;else S.bag[k]=(S.bag[k]||0)+1;save();play('coin');hud();const y=$('page').scrollTop;shopPage(`You bought: ${(u||it)[1]}.`);$('page').scrollTop=y});
+function items(){if(isQuiz())return'';const t=S.bag.tea||0,s=S.bag.shield||0;return(t?`<button id="utea" ${G.hp>=ROAD_HP_OF()?'disabled':''}>Use a life (${t})</button>`:'')+(s?`<button id="ushield" ${G.shield?'disabled':''}>${G.shield?'Shield is up':`Shield (${s})`}</button>`:'')}
+$('panel').addEventListener('click',e=>{const id=e.target.id;if((id!=='utea'&&id!=='ushield')||busy)return;
+ if(id==='utea'){if(!S.bag.tea||G.hp>=ROAD_HP_OF())return;S.bag.tea--;G.hp++;say('+1 life')}else{if(!S.bag.shield||G.shield)return;S.bag.shield--;G.shield=1;say('Shield up!')}
+ save();hud();play('coin');e.target.disabled=true;e.target.textContent=id==='utea'?`Use a life (${S.bag.tea})`:'Shield is up'});
+
+// ---- players: named saves on this device, and a code to move one to another computer ----
+const me=()=>PL.list.find(p=>p.id===PL.cur)||PL.list[0];
+const savePlayers=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PL))}catch{}};
+function use(id){PL.cur=id;savePlayers();KEY=keyOfPlayer(id);load();homeX=0;actKey='';$('diffs').innerHTML=diffBtns();title()}
+const toCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({name:me().name,s:{...S,run:null,test:null}}))));
+function fromCode(txt){try{const d=JSON.parse(decodeURIComponent(escape(atob(txt.replace(/\s/g,''))))),f=JSON.parse(FRESH),s={};
+  if(typeof d.s.done!=='number'||typeof d.s.quiz!=='object')return null;
+  for(const k in f)if(k!=='run'&&k!=='test'&&d.s[k]!==null&&typeof d.s[k]===typeof f[k]&&Array.isArray(d.s[k])===Array.isArray(f[k]))s[k]=d.s[k];
+  for(const k of['gold','xp','done','ch'])s[k]=Math.max(0,Math.floor(+s[k]||0));s.ch=Math.min(s.ch,ROAD.length-1);
+  return{name:String(d.name||'Player').slice(0,20),s}}catch{return null}}
+function add(name,data){const id=Date.now();PL.list.push({id,name});if(data)try{localStorage.setItem(keyOfPlayer(id),JSON.stringify(data))}catch{}use(id)}
+function playersPage(note=''){
+ page(head('Players','Each player has their own progress, coins and upgrades, saved on this computer. No password.')+`<p role="status"><b>${esc(note)}</b></p><div class="row">${PL.list.map(p=>`<button data-player="${p.id}" class="${p.id===PL.cur?'go':''}" aria-pressed="${p.id===PL.cur}">${esc(p.name)}</button>`).join('')}</div>
+ <h2>New player</h2><form id="newp" class="row"><input id="pname" maxlength="20" aria-label="Name" placeholder="First name" autocomplete="off"><button class="go">Add</button></form>
+ <h2>Play on another computer</h2><p>Copy your save code, send it to yourself, and load it there. Progress does not move on its own.</p><div class="row"><button id="mkcode">Show my save code</button></div><textarea id="code" rows="4" aria-label="Save code" placeholder="Paste a save code here"></textarea><div class="row"><button id="ldcode">Load this code</button></div>`);
+}
+$('page').addEventListener('click',e=>{const p=e.target.closest('[data-player]');if(p){save();const id=+p.dataset.player;use(id);return}
+ if(e.target.id==='mkcode'){save();const t=$('code');t.value=toCode();t.select();try{navigator.clipboard.writeText(t.value)}catch{}}
+ if(e.target.id==='ldcode'){const d=fromCode($('code').value);if(!d)return playersPage('That code did not work. Copy the whole thing and try again.');save();let n=d.name,i=2;while(PL.list.some(p=>p.name.toLowerCase()===n.toLowerCase()))n=`${d.name} (${i++})`;add(n,d.s)}});
+$('page').addEventListener('submit',e=>{if(e.target.id!=='newp')return;e.preventDefault();const n=$('pname').value.trim().slice(0,20);if(!n)return;if(PL.list.some(p=>p.name.toLowerCase()===n.toLowerCase()))return playersPage('That name is taken.');save();add(n)});
+$('tplayer').onclick=()=>playersPage();
+
+// ---- teacher view: reads the save codes students send. Nothing leaves this computer. ----
+const CKEY='libertyroad_class';
+const classList=()=>{try{const a=JSON.parse(localStorage.getItem(CKEY)||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
+const saveClass=a=>{try{localStorage.setItem(CKEY,JSON.stringify(a))}catch{}};
+function report(name,s){const m=s.m||{},tot=Array.isArray(s.tot)?s.tot:[0,0];
+  return{name,stops:Math.min(ROAD.length,s.done||0),quizzes:ROAD.reduce((n,r,c)=>n+r.npc.filter((_,i)=>s.quiz?.[who(c,i)]).length,0),
+    ready:Math.round(100*IDS.reduce((n,i)=>n+Math.min(2,+m[i]||0),0)/(2*IDS.length)),acc:+tot[1]?Math.round(100*tot[0]/tot[1])+'%':'-',
+    missed:[...new Set((Array.isArray(s.weak)?s.weak:[]).filter(i=>C[i]).map(i=>bankSet.has(topicOf(i))?C[topicOf(i)].n:C[i].t))]}}
+function teacherPage(note=''){
+  const sent=classList(),here=PL.list.map(p=>{let s=S;if(p.id!==PL.cur){try{s=JSON.parse(localStorage.getItem(keyOfPlayer(p.id))||'{}')}catch{s={}}}return report(p.name,s)}),
+  quizTotal=ROAD.reduce((n,r)=>n+r.npc.length,0),
+  table=(rows,del)=>rows.length?`<div class="tw"><table><thead><tr><th>Student</th><th>Stops beaten</th><th>Quizzes passed</th><th>Ready</th><th>Right answers</th><th>Needs work on</th>${del?'<th></th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr><th>${esc(r.name)}</th><td>${+r.stops||0} of ${ROAD.length}</td><td>${+r.quizzes||0} of ${quizTotal}</td><td>${+r.ready||0}%</td><td>${esc(r.acc)}</td><td>${r.missed?.length?esc(r.missed.slice(0,5).join(', '))+(r.missed.length>5?` and ${r.missed.length-5} more`:''):'Nothing right now'}</td>${del?`<td><button data-drop="${i}">Remove</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p>No students yet.</p>';
+  const all={};[...new Map([...here,...sent].map(r=>[r.name.toLowerCase(),r])).values()].forEach(r=>r.missed?.forEach(t=>all[t]=(all[t]||0)+1));
+  const top=Object.entries(all).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  page(head('Teacher','See how students are doing. Each student opens Player, presses Show my save code and sends you the code. Paste the codes below, one per line.')+`<p role="status"><b>${esc(note)}</b></p>
+  <textarea id="tcodes" rows="5" aria-label="Student save codes" placeholder="Paste save codes here, one per line"></textarea><div class="row"><button class="go" id="tadd">Add to my class</button></div>
+  <h2>My class</h2>${table(sent,true)}${top.length?`<h2>Most missed topics</h2><p>${top.map(([t,n])=>`${esc(t)} (${n})`).join(', ')}</p>`:''}<h2>Players on this computer</h2>${table(here)}`);
+}
+$('page').addEventListener('click',e=>{
+  if(e.target.id==='tadd'){const list=classList();let ok=0,bad=0;for(const line of $('tcodes').value.split('\n')){if(!line.trim())continue;const d=fromCode(line);if(!d){bad++;continue}const r=report(d.name,d.s),i=list.findIndex(x=>x.name.toLowerCase()===r.name.toLowerCase());i<0?list.push(r):list[i]=r;ok++}saveClass(list);teacherPage(ok||bad?`Added ${ok}. ${bad?bad+' did not work, so copy the whole code and try again.':''}`:'Paste a code first.')}
+  const x=e.target.closest('[data-drop]');if(x){const list=classList();list.splice(+x.dataset.drop,1);saveClass(list);teacherPage('Removed.')}});
+$('tteach').onclick=()=>teacherPage();
 
 const boot=d=>{title();if(d?.on==='world'&&S.seen)enter(S.ch);else if(d?.on==='duel'&&S.seen&&S.run){G=S.run;openFight()}};
 requestAnimationFrame(frame);
