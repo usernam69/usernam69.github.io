@@ -101,6 +101,7 @@ textarea{width:100%;min-height:110px;border:4px solid var(--ink);padding:11px;fo
 .tw{overflow-x:auto;margin-bottom:24px}.tw table{border-collapse:collapse;background:#fff;width:100%;font-size:15px}.tw th,.tw td{border:2px solid var(--ink);padding:6px 10px;text-align:left;vertical-align:top}
 #tcodes{font:inherit;padding:8px 12px;border:3px solid var(--ink);display:block;width:100%;box-sizing:border-box;margin:12px 0;font-size:13px}
 #newp input,#code{font:inherit;padding:8px 12px;border:3px solid var(--ink)}#code{display:block;width:100%;box-sizing:border-box;margin:12px 0;font-size:13px;word-break:break-all}
+.mic{font-size:15px;min-height:42px;padding:4px 13px}
 .mk{padding:10px 14px;margin-top:8px}.mk.y{background:var(--okbg)}.mk.n{background:var(--badbg)}.mk.w{background:#fff0c4}
 .es{background:#fff;margin-bottom:8px}.es summary{cursor:pointer;padding:13px 16px;font-weight:700}.es>div{padding:0 16px 16px;display:grid;gap:8px;justify-items:start}.pts{list-style:none;padding:0;margin:0;width:100%}.pt{display:flex;gap:12px;padding:8px 6px}.tally{font-weight:700;color:var(--ok)}
 #panel .opts>*{animation:pop .35s backwards cubic-bezier(.3,1.5,.5,1)}#panel .opts>:nth-child(2){animation-delay:.06s}#panel .opts>:nth-child(3){animation-delay:.12s}#panel .opts>:nth-child(4){animation-delay:.18s}#panel .opts>.right{animation:yes .4s}#panel .opts>.wrong{animation:no .4s}
@@ -805,7 +806,15 @@ function duel(dt,t){
   const hx=W*.24,fx=W*.76+(hitF<350?Math.sin(hitF/350*Math.PI)*12:0),fy=hitM<500?Math.abs(Math.sin(hitM/125))*5:0;
   if(G.ch>5||G.ids)put(cannonS(),hx+27-(since(A.shot?.ok?A.shot.t:-9999)<200?5:0),GY+1);
   put(person(look,up),hx,GY+1-jy,0,hitM<140);
+  const ko=A.ko?Math.min(1,(t-A.ko)/2600):0,away=Math.max(0,(ko-.25)/.75),kingFoe=r.foe==='King George III';
+  if(ko){g.save();g.translate(fx+(ko<.25?Math.sin(t/25)*4:away*away*(W-fx+90)),GY-Math.sin(away*Math.PI)*46);g.rotate(away*9);g.translate(-fx,-GY)}
   if(r.foe==='King George III'||G.ids)put(king(p<.75&&!G.over?1:0,hitM<450?1:0),fx,GY+1-fy,0,hitF<140);else put(person(r.look2&&p>.5?r.look2:r.look,hitM<450?4:0),fx,GY+1-fy,1,hitF<140);
+  if(ko){g.restore();
+   // the crown (or Arnold's hat) pops off and lands, stars circle the spot
+   const c=Math.min(1,away*1.6),cx=fx-c*34,cy=GY-6-(1-c)*44-Math.sin(c*Math.PI)*40;
+   if(kingFoe){R(INK,cx-9,cy-1,18,8);R('#ffc83d',cx-8,cy,16,6);for(const d of[-8,-2,5])R('#ffc83d',cx+d,cy-4,3,4)}else{R(INK,cx-9,cy+2,18,4);R('#2f2a45',cx-6,cy-3,12,5);R('#ffc83d',cx-8,cy+1,16,1)}
+   if(ko>.3)for(let i=0;i<5;i++){const q=t/260+i*1.26;R(i%2?'#fff':'#ffc83d',fx+Math.cos(q)*22,GY-34+Math.sin(q)*9,4,4)}
+  }
   if((G.ch===7||G.ids)&&p>=.75){R('#ffc83d',fx+22,GY-6,16,6);R('#ffc83d',fx+22,GY-10,3,4);R('#ffc83d',fx+29,GY-11,3,5);R('#ffc83d',fx+35,GY-10,3,4)}
   if(A.shot){const q=(t-A.shot.t)/420;if(q<1){const a=A.shot.ok?hx+42:W*.76-18,b=A.shot.ok?W*.76:hx,x=a+(b-a)*q,y=GY-24-Math.sin(q*Math.PI)*34,sp=!A.shot.ok?ballS():r.ball==='scroll'?scrollS():r.ball==='coin'?coinS(Math.floor(t/60)%6):ballS();for(let i=1;i<4;i++)R(mult()>1?'#ffc83d':'#ffffff90',x-(b>a?1:-1)*i*8,y+i*2,4-i,4-i);put(sp,x,y)}}
  }
@@ -898,8 +907,15 @@ const isQuiz=()=>G.npc!==undefined,kind=()=>isQuiz()?'quiz':G.ids?'duel':ROAD[G.
 function openFight(){mode='duel';talk=null;goal=null;A={};parts=[];$('title').hidden=true;$('page').hidden=true;$('hud').innerHTML='';hud();say(isQuiz()?'Quiz time!':G.ids?'Practice round':ROAD[G.ch].foe);ask()}
 const KIND={m:'Multiple choice',t:'True or false',f:'Fill in the blank',x:'Find the match',s:'Sort it',o:'Put it in order'};
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/^\s*the\s+/,'').replace(/\s+/g,' ').trim();
-function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=r}return p[b.length]}
-function check(v,acc){v=norm(v);if(acc.includes(v))return 1;return acc.some(a=>!/\d/.test(a)&&a.length>=5&&lev(a,v)<=(a.length>=9?2:1))?2:0}
+// spelling is forgiven: swapped letters count once, doubled letters and ph/f or ck/k don't matter, longer words allow more slips
+const sounds=s=>s.replace(/ /g,'').replace(/ph/g,'f').replace(/ck/g,'k').replace(/(.)\1+/g,'$1');
+function slips(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++){d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1])):j;if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}}return d[a.length][b.length]}
+let ANSWERS;
+function check(v,acc){v=norm(v);if(acc.includes(v))return 1;
+ // a correctly spelled answer to a different blank is a wrong answer, not a typo
+ ANSWERS??=new Set(Object.values(C).flatMap(x=>x.q.filter(q=>q[0]==='f').flatMap(q=>q[2])));if(ANSWERS.has(v))return 0;
+ const s=sounds(v);return acc.some(a=>{if(/\d/.test(a))return false;const t=sounds(a),n=a.length;
+  if(s===t)return true;const max=n<4?0:n<6?1:n<10?2:3;return max>0&&s.length>2&&Math.min(slips(a,v),slips(t,s))<=max})?2:0}
 function ask(){
  busy=false;if(!G.q.length)return finish();
  const c=G.q[0],x=C[c.id],q=x.q[c.v%x.q.length],ty=q[0];cur={c,ty,aid:0};let o=[],cls='';
@@ -941,7 +957,12 @@ $('panel').addEventListener('focusin',()=>{});
 function finish(){
  cur=null;if(isQuiz())return quizDone();const c=G.ch,a=Math.round(100*G.right/G.tries),st=a>=90?3:a>=70?2:1,first=!G.ids&&S.done<=c;G.over=1;S.run=null;
  const pay=first?10+bonus():0;S.gold+=pay;if(!G.ids){delete S.spies[c];S.st[c]=Math.max(S.st[c]||0,st);S.done=Math.max(S.done,c+1);S.best[c]=Math.max(S.best[c]||0,G.score)}save();hud();play('win');say(G.ids?'Well done!':c===7?'You won the war!':'Victory!');
- panel(`<div class="act"><b>${G.ids?'You won them all back.':ROAD[c].foe+(ROAD[c].k==='duel'?' is beaten!':': done!')}${pay?` You earned ${pay} coins!`:''}</b><button class="go" id="res">See your results</button></div>`,'won');$('res').onclick=()=>result(a,st,first);$('res').focus({preventScroll:true});
+ const run=G,won=()=>{if(G!==run||mode!=='duel')return;panel(`<div class="act"><b>${G.ids?'You won them all back.':ROAD[c].foe+(ROAD[c].k==='duel'?' is beaten!':': done!')}${pay?` You earned ${pay} coins!`:''}</b><button class="go" id="res">See your results</button></div>`,'won');$('res').onclick=()=>result(a,st,first);$('res').focus({preventScroll:true})};
+ if(G.ids||calm.matches)return won();
+ A={ko:performance.now()};panel('');play('boom');
+ setTimeout(()=>{if(G===run&&mode==='duel'){play('boom');burst(W*.76,GY-24,['#fff','#ffc83d','#d63a2a'],40,2.6);A.quake=performance.now()}},650);
+ setTimeout(()=>{if(G===run&&mode==='duel')A.jump=performance.now()},1700);
+ setTimeout(won,2800);
 }
 
 function quizDone(){
@@ -1184,6 +1205,21 @@ $('page').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)
  else if(a==='again'){N.list.forEach(p=>{p.steps=p.right=p.tries=0});N.deck=[];N.miss=[];netNext()}});
 addEventListener('keydown',e=>{if($('page').hidden||!N||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const b=$('page').querySelectorAll('[data-na]')[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}});
 $('tnet').onclick=()=>netHome();
+
+// ---- voice typing: a mic button next to every typed answer ----
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Speech){let rec=null;
+ const isAnswer=i=>i.id==='ans'||(i.id==='pans'&&i.getAttribute('aria-label')==='Your answer')||(i.classList.contains('ln')&&i.dataset.i!==undefined);
+ const addMics=()=>document.querySelectorAll('input:not([data-mic])').forEach(i=>{i.dataset.mic=1;if(!isAnswer(i)||i.readOnly)return;
+  const b=document.createElement('button');b.type='button';b.className='mic';b.textContent='\u{1F3A4} Say it';i.after(b);
+  b.onclick=()=>{if(rec){rec.stop();return}if(i.readOnly)return;hush();const r=new Speech();rec=r;r.lang='en-US';r.maxAlternatives=5;
+   const done=(t='\u{1F3A4} Say it')=>{b.textContent=t;rec=null};
+   r.onresult=e=>{if(!i.isConnected||i.readOnly)return;const alts=[...e.results[0]].map(a=>a.transcript.replace(/[.?!]+$/,'').trim()),acc=i.id==='ans'&&cur?.acc;
+    i.value=(acc&&alts.find(a=>check(a,acc)))||alts[0];i.dispatchEvent(new Event('input',{bubbles:true}))};
+   r.onend=()=>{if(b.textContent==='Listening...')done();else rec=null};
+   r.onerror=e=>done(/not-allowed|service/.test(e.error)?'Mic is blocked here':'Did not hear you. Try again');
+   b.textContent='Listening...';try{r.start()}catch{done('Mic is blocked here')}}});
+ new MutationObserver(addMics).observe(document.body,{childList:true,subtree:true});addMics()}
 
 // ---- the shop ----
 const SHOPX=105,UP=[['heart','Higher max lives','One more life (heart) in every boss fight, for good. Buy it up to four times.',[30,45,60,80]],['boots','Running boots','Walk and sprint faster.',[20]],['bag','Coin bag','Every new quiz and boss win pays 2 more coins.',[25]]],
