@@ -1493,7 +1493,7 @@ $('title').addEventListener('click',e=>{const d=e.target.closest('[data-drill]')
  const tab=e.target.closest('[data-tab]');if(tab){const open=tab.getAttribute('aria-expanded')!=='true';$('title').querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-expanded',open&&x===tab));$('title').querySelectorAll('.hub').forEach(x=>x.hidden=!(open&&x.dataset.for===tab.dataset.tab));if(open)$('title').querySelector('.hub:not([hidden])').scrollIntoView({block:'nearest'});return}const s=e.target.closest('[data-stop]');if(s)enter(+s.dataset.stop)});
 $('tstudy').onclick=()=>PAGES.study();$('tgames').onclick=()=>PAGES.games();$('tprog').onclick=()=>PAGES.progress();$('tset').onclick=()=>PAGES.settings();$('thow').onclick=()=>PAGES.how();
 
-const boot=d=>{if(window.ME&&me().name==='Player 1'&&!PL.list.some(p=>p.name===window.ME)){me().name=window.ME;savePlayers()}
+const boot=d=>{const mine=window.ME||(location.hash.toLowerCase()==='#dovi'?'Dovi':'');if(mine&&me().name==='Player 1'&&!PL.list.some(p=>p.name===mine)){me().name=mine;savePlayers()}
  title();if(d?.on==='world'&&S.seen)enter(S.ch);else if(d?.on==='duel'&&S.seen&&S.run){G=S.run;openFight()}};
 requestAnimationFrame(frame);
 const h=window.claude?.hot;h?.snapshot?.(()=>({on:mode}));h?.ready?h.ready(boot):boot(h?.data);
