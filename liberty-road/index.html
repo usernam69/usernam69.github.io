@@ -105,7 +105,7 @@ textarea{width:100%;min-height:110px;border:4px solid var(--ink);padding:11px;fo
 #title{gap:12px!important;padding-top:clamp(14px,4vh,48px)!important}#title>*{flex:none}#title h1{font-size:clamp(44px,min(11vw,13vh),104px)!important}
 .status{width:min(100%,520px);background:var(--ink);padding:8px 14px}#title .status p{padding:0;background:none}
 #rmeter{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:6px;white-space:nowrap}#rmeter div{flex:1;height:14px;background:#4a4668}#rmeter i{display:block;height:100%;background:var(--gold)}
-#title .main{gap:4px 14px}#title .main button{margin:0 4px 8px}#title #today{font-size:21px;padding:12px 22px;color:var(--ink)}
+#title #who[hidden]{display:none}#title #who{color:var(--ink);min-height:42px;margin:0}#pick{font:inherit;padding:10px;border:3px solid var(--ink);background:#fff;color:var(--ink);width:min(100%,320px)}#title .main{gap:4px 14px}#title .main button{margin:0 4px 8px}#title #today{font-size:21px;padding:12px 22px;color:var(--ink)}
 #trail{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;width:100%}#title #trail button{min-height:40px;flex:0 1 40px;min-width:0;padding:0;margin:0}#title #trail button.done{background:var(--ok);color:#fff}#title #trail button.now{background:var(--gold)}
 .tabs{display:flex;gap:10px;justify-content:center}#title .tabs button{margin:0;min-width:92px}#title .tabs button[aria-expanded=true]{background:var(--gold);color:var(--ink)}
 .hub{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:min(100%,620px);background:rgba(29,26,47,.9);padding:12px}.hub[hidden]{display:none}#title .hub button{margin:0;min-height:42px;padding:4px 14px}
@@ -147,6 +147,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 <div id="pad"><div class="row"><button id="pl" aria-label="Walk left"><svg viewBox="0 0 12 12"><path d="M9 1v10H7v-1H6V9H5V8H4V7H3V5h1V4h1V3h1V2h1V1z" fill="#1d1a2f"/></svg></button><button id="pr" aria-label="Walk right"><svg viewBox="0 0 12 12"><path d="M3 1v10h2v-1h1V9h1V8h1V7h1V5H8V4H7V3H6V2H5V1z" fill="#1d1a2f"/></svg></button></div><button id="pj" aria-label="Jump"><svg viewBox="0 0 12 12"><path d="M1 9h10V7h-1V6H9V5H8V4H7V3H5v1H4v1H3v1H2v1H1z" fill="#1d1a2f"/></svg></button></div>
 <div id="title"><h1>Liberty Road</h1>
 <div class="status"><p id="when"></p><div id="rmeter"></div></div>
+<button id="who" hidden>Pick your name</button>
 <div class="row main"><button class="go" id="begin">Start your journey</button><button class="gold" data-drill="daily" id="today">Today's review</button></div>
 <div id="trail" aria-label="Your road"></div><div id="diffs"></div>
 <div class="tabs" role="group" aria-label="Menu"><button data-tab="study" aria-expanded="false">Study</button><button data-tab="play" aria-expanded="false">Play</button><button data-tab="me" aria-expanded="false">Me</button></div>
@@ -643,7 +644,8 @@ return function(id){if(typeof id!=='string')id=undefined; // the game may pass o
   out.then(()=>{dead=true;clients.forEach(c=>c.end())})};
  return peer}})();
 
-</script><script>
+</script>
+<script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1290,9 +1292,14 @@ function fromCode(txt){try{const d=JSON.parse(decodeURIComponent(escape(atob(txt
   for(const k of['best','st','coins','spies'])for(const i in s[k])s[k][i]=+s[k][i]||0;
   return{name:String(d.name||'Player').slice(0,20),s}}catch{return null}}
 function add(name,data){const id=Date.now();PL.list.push({id,name});if(data)try{localStorage.setItem(keyOfPlayer(id),JSON.stringify(data))}catch{}use(id)}
+const roster=window.ROSTER||[];
+function pickName(n){if(!n)return;save();const same=PL.list.find(p=>p.name.toLowerCase()===n.toLowerCase());if(same)return use(same.id);
+ if(me().name==='Player 1'){me().name=n;savePlayers();return use(PL.cur)}add(n)}
+$('page').addEventListener('change',e=>{if(e.target.id==='pick')pickName(e.target.value)});
+$('who').onclick=()=>playersPage();
 function playersPage(note=''){
  page(head('Players','Each player has their own progress, coins and upgrades, saved on this computer. No password.')+`<p role="status"><b>${esc(note)}</b></p><div class="row">${PL.list.map(p=>`<button data-player="${p.id}" class="${p.id===PL.cur?'go':''}" aria-pressed="${p.id===PL.cur}">${esc(p.name)}</button>`).join('')}</div>
- <div class="row"><button data-rename>Rename this player</button>${PL.list.length>1?'<button data-delp>Delete this player</button>':''}</div><h2>New player</h2><form id="newp" class="row"><input id="pname" maxlength="20" aria-label="Name" placeholder="First name" autocomplete="off"><button class="go">Add</button></form>
+ <div class="row"><button data-rename>Rename this player</button>${PL.list.length>1?'<button data-delp>Delete this player</button>':''}</div>${roster.length?`<h2>Who are you?</h2><div class="row"><select id="pick" aria-label="Pick your name"><option value="">Pick your name</option>${[...roster].sort().map(n=>`<option>${esc(n)}</option>`).join('')}</select></div>`:''}<h2>${roster.length?'Not on the list?':'New player'}</h2><form id="newp" class="row"><input id="pname" maxlength="20" aria-label="Name" placeholder="First name" autocomplete="off"><button class="go">Add</button></form>
  <h2>Play on another computer</h2><p>Copy your save code, send it to yourself, and load it there. Progress does not move on its own.</p><div class="row"><button id="mkcode">Show my save code</button></div><textarea id="code" rows="4" aria-label="Save code" placeholder="Paste a save code here"></textarea><div class="row"><button id="ldcode">Load this code</button></div>`);
 }
 $('page').addEventListener('click',e=>{const p=e.target.closest('[data-player]');if(p){save();const id=+p.dataset.player;use(id);return}
@@ -1476,6 +1483,7 @@ $('page').addEventListener('click',e=>{const b=e.target.closest('[data-wear]');i
 
 // ---- home screen ----
 function home(){
+ $('who').hidden=!roster.length||me().name!=='Player 1';
  const facts=IDS.map(i=>C[i].e),r=ready(),days=S.days.n>1&&S.days.last>=dayNo()-1?` · ${+S.days.n} days in a row`:'';
  $('rmeter').innerHTML=`<b>${rank()}</b><div role="img" aria-label="${r}% ready"><i style="width:${r}%"></i></div><span>${r}% ready${days}</span>`;
  $('trail').innerHTML=ROAD.map((r,c)=>`<button data-stop="${c}" ${c<=S.done?'':'disabled'} class="${c<S.done?'done':c===S.done?'now':''}" aria-label="${r.name}${c<S.done?', beaten':c<=S.done?'':', locked'}" title="${r.name}">${c+1}</button>`).join('');
